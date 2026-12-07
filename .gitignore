@@ -1,0 +1,10 @@
+/.lake/
+/build/
+__pycache__/
+*.pyc
+*.olean
+*.ilean
+*.o
+*.so
+*.lrat
+*.lratb

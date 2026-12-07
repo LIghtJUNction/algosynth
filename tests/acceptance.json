@@ -1,0 +1,209 @@
+{
+  "recorded_at_utc": "2026-12-07T20:23:40.138298+00:00",
+  "engine_tests": {
+    "command": "make check",
+    "passed": 38,
+    "failed": 0
+  },
+  "skill_tests": {
+    "command": "python3 -m unittest discover -s tests -v",
+    "passed": 9,
+    "failed": 0
+  },
+  "lean_toolchain": "leanprover/lean4:v4.36.0",
+  "benchmark_scope": "synthetic function examples; native call throughput on the recorded CPU",
+  "examples": {
+    "affine": {
+      "status": "measured_improvement",
+      "candidate_program": [
+        {
+          "code": 29,
+          "arg": 8
+        }
+      ],
+      "candidate_instructions": 1,
+      "proof": {
+        "verified": true,
+        "axioms": [
+          "AlgSynthCertificate.candidate_correct._native.bv_decide.ax_1_13",
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "trust": "lean_kernel_and_native_compiler",
+        "scope": "all_inputs"
+      },
+      "benchmark": {
+        "baseline_ns_per_call": [
+          0.9520792,
+          0.9590834,
+          0.956532,
+          1.0933194,
+          1.1191154,
+          0.9742738,
+          0.957936,
+          0.9613744,
+          0.9639932
+        ],
+        "candidate_ns_per_call": [
+          0.663815,
+          0.6598578,
+          0.661131,
+          0.7523958,
+          0.6980154,
+          0.6818466,
+          0.6600824,
+          0.6664232,
+          0.7714084
+        ],
+        "baseline_median_ns": 0.9613744,
+        "candidate_median_ns": 0.6664232,
+        "speedup": 1.4425884332958396,
+        "measured_faster": true,
+        "paired_faster_runs": 9,
+        "iterations": 5000000,
+        "runs": 9,
+        "sample_count": 96,
+        "expected_digest": 3248588948219043631,
+        "measured_calls_per_implementation": 45000000,
+        "warmup_iterations": 10000,
+        "affinity_cpu": 0,
+        "affinity_status": "pinned",
+        "cpu": "12th Gen Intel(R) Core(TM) i9-12900HX",
+        "platform": "Linux-7.3.6-arch1-1-x86_64-with-glibc2.44",
+        "mode": "native_function_calls"
+      },
+      "search": {
+        "type": "done",
+        "reason": "exhausted",
+        "tested": 29,
+        "matches": 1,
+        "elapsed_ms": 0.048,
+        "max_length": 1,
+        "max_candidates": 1000000,
+        "timeout_seconds": 30,
+        "max_matches": 32,
+        "max_proofs": 16,
+        "order": "length_then_pool_order",
+        "pruning": "none"
+      }
+    },
+    "skill-xor": {
+      "status": "verified_candidate",
+      "candidate_program": [
+        {
+          "code": 13,
+          "arg": 0
+        }
+      ],
+      "candidate_instructions": 2,
+      "proof": {
+        "verified": true,
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "trust": "lean_kernel",
+        "scope": "examples"
+      },
+      "search": {
+        "type": "done",
+        "reason": "exhausted",
+        "tested": 135,
+        "matches": 1,
+        "elapsed_ms": 0.014,
+        "max_length": 1,
+        "max_candidates": 1000000,
+        "timeout_seconds": 30,
+        "max_matches": 32,
+        "max_proofs": 16,
+        "order": "length_then_pool_order",
+        "pruning": "none"
+      }
+    },
+    "skill-affine": {
+      "status": "measured_improvement",
+      "candidate_program": [
+        {
+          "code": 29,
+          "arg": 2
+        }
+      ],
+      "candidate_instructions": 1,
+      "proof": {
+        "verified": true,
+        "axioms": [
+          "AlgSynthCertificate.candidate_correct._native.bv_decide.ax_1_13",
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "trust": "lean_kernel_and_native_compiler",
+        "scope": "all_inputs"
+      },
+      "benchmark": {
+        "baseline_ns_per_call": [
+          0.549738,
+          0.63669,
+          0.616876,
+          0.582264,
+          0.567328,
+          0.61014,
+          0.602091
+        ],
+        "candidate_ns_per_call": [
+          0.550565,
+          0.544168,
+          0.487659,
+          0.503639,
+          0.487938,
+          0.550593,
+          0.491366
+        ],
+        "baseline_median_ns": 0.602091,
+        "candidate_median_ns": 0.503639,
+        "speedup": 1.1954812871918181,
+        "measured_faster": true,
+        "paired_faster_runs": 6,
+        "iterations": 1000000,
+        "runs": 7,
+        "sample_count": 96,
+        "expected_digest": 10843876608706673360,
+        "measured_calls_per_implementation": 7000000,
+        "warmup_iterations": 10000,
+        "affinity_cpu": 0,
+        "affinity_status": "pinned",
+        "cpu": "12th Gen Intel(R) Core(TM) i9-12900HX",
+        "platform": "Linux-7.3.6-arch1-1-x86_64-with-glibc2.44",
+        "mode": "native_function_calls"
+      },
+      "search": {
+        "type": "done",
+        "reason": "exhausted",
+        "tested": 135,
+        "matches": 1,
+        "elapsed_ms": 0.018,
+        "max_length": 1,
+        "max_candidates": 1000000,
+        "timeout_seconds": 30,
+        "max_matches": 32,
+        "max_proofs": 16,
+        "order": "length_then_pool_order",
+        "pruning": "none"
+      }
+    },
+    "skill-math": {
+      "status": "proved",
+      "proof": {
+        "verified": true,
+        "axioms": [
+          "Quot.sound",
+          "propext"
+        ],
+        "trust": "lean_kernel"
+      },
+      "tactic": "(omega)"
+    }
+  }
+}

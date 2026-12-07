@@ -1,0 +1,7 @@
+name = "algosynth"
+version = "0.1.0"
+defaultTargets = ["AlgSynth"]
+
+[[lean_lib]]
+name = "AlgSynth"
+moreLeanArgs = ["-DwarningAsError=true"]
