@@ -5,6 +5,7 @@ import json
 import math
 from pathlib import Path
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -109,7 +110,8 @@ def run_search(args):
             raise ValueError("candidate grammar is empty")
         ensure_lean()
         matches, terminal = search(grammar, samples, args.max_length, args.max_candidates,
-                                   args.timeout, args.max_matches)
+                                   args.timeout, args.max_matches, backend=args.backend,
+                                   plan=read_json(args.search_plan) if args.search_plan else None)
         report = {
             "mode": args.command, "reference_kind": kind, "status": "no_verified_candidate",
             "has_spec": spec_text is not None,
@@ -194,11 +196,24 @@ def run_prove(args):
     spec = Path(args.input).read_text()
     (directory / "Reference.lean").write_text(spec)
     ensure_lean()
+    from .lean_environment import describe_project
+    external_environment = describe_project(args.lean_project)
     start = time.monotonic()
-    atoms = ("rfl", "simp_all", "omega", "decide +kernel", "bv_decide", "intros", "constructor", "assumption")
+    atoms = (read_json(args.tactics) if args.tactics else
+             ["rfl", "simp_all", "omega", "decide +kernel", "bv_decide", "intros", "constructor", "assumption"])
+    if not isinstance(atoms, list) or not atoms or len(atoms) > 256 or any(
+            not isinstance(atom, str) or not atom.strip() or len(atom) > 8192 for atom in atoms):
+        raise ValueError("tactic grammar must be a JSON array of 1..256 nonempty tactic strings")
+    for lemma in args.lemma:
+        if not re.fullmatch(r"[A-Za-z_][\w']*(?:\.[A-Za-z_][\w']*)*", lemma):
+            raise ValueError("lemma must be a Lean declaration name")
+        atoms.extend([f"exact {lemma}", f"apply {lemma}", f"simp only [{lemma}]"])
     report = {"mode": "prove", "status": "unknown", "goal": args.goal,
               "max_depth": args.max_depth, "max_attempts": args.max_attempts,
-              "timeout_seconds": args.timeout, "attempts": [], "reason": "exhausted_tactic_space"}
+              "timeout_seconds": args.timeout, "tactic_grammar": atoms,
+              "attempts": [], "reason": "exhausted_tactic_space"}
+    if external_environment is not None:
+        report["lean_environment"] = external_environment
     with tempfile.TemporaryDirectory(prefix=".work-", dir=directory) as work_name:
         work = Path(work_name)
         for depth in range(1, args.max_depth + 1):
@@ -212,7 +227,7 @@ def run_prove(args):
                     break
                 tactic = " <;> ".join(f"({part})" for part in parts)
                 text = theorem_source(spec, args.goal, tactic)
-                proof = check_certificate(text, work / "Attempt.lean", min(args.proof_timeout, remaining))
+                proof = check_certificate(text, work / "Attempt.lean", min(args.proof_timeout, remaining), args.lean_project)
                 report["attempts"].append({"tactic": tactic, "verified": proof["verified"],
                                             "reason": proof.get("reason")})
                 if proof["verified"]:
@@ -237,8 +252,23 @@ def run_verify(args):
     report = read_json(directory / "report.json")
     if report.get("status") not in ("verified_candidate", "measured_improvement", "proved"):
         raise ValueError("this report does not contain a verified result")
+    if report.get("mode") == "solve-calculus":
+        from .calculus_cli import verify
+        return verify(directory, report, args.proof_timeout, args.lean_project)
+    if report.get("mode") == "solve-math":
+        from .math_search import verify
+        return verify(directory, report, args.proof_timeout)
+    if report.get("mode") in ("synth-loop", "optimize-loop"):
+        from .loop_cli import verify
+        return verify(directory, report, args.proof_timeout)
+    if report.get("mode") == "search-lean":
+        from .generic_cli import verify
+        return verify(directory, report, args.proof_timeout)
     if report.get("mode") not in ("synth", "optimize", "prove"):
         raise ValueError("unknown report mode")
+    from .lean_environment import describe_project
+    if report.get("lean_environment") != describe_project(args.lean_project):
+        raise ValueError("proof environment differs; supply the original --lean-project environment")
     if report.get("model_sha256") != digest(ROOT / "AlgSynth/Model.lean"):
         raise ValueError("Lean model differs from the model used for the certificate")
     allowed_files = {"Reference.lean", "reference.s", "Certificate.lean", "candidate.s", "examples.json", "proof.log"}
@@ -278,7 +308,7 @@ def run_verify(args):
         raise ValueError("certificate statement does not match the recorded artifacts")
     with tempfile.TemporaryDirectory(prefix="algosynth-verify-") as work_name:
         work = Path(work_name)
-        proof = check_certificate(expected, work / "Certificate.lean", args.proof_timeout)
+        proof = check_certificate(expected, work / "Certificate.lean", args.proof_timeout, args.lean_project)
         if not proof["verified"]:
             raise ValueError("Lean rejected the certificate:\n" + proof["log"])
         native = strip_paths(check_native(program, samples, work / "native")) if program is not None else None
@@ -290,7 +320,7 @@ def run_verify(args):
 
 
 def parser():
-    result = argparse.ArgumentParser(description="Bounded native assembly synthesis with Lean certificates.")
+    result = argparse.ArgumentParser(description="GPU-first bounded program synthesis with Lean certificates.")
     result.add_argument("--version", action="version", version=__version__)
     sub = result.add_subparsers(dest="command", required=True)
     for command in ("synth", "optimize"):
@@ -303,6 +333,9 @@ def parser():
         item.add_argument("--timeout", type=float, default=30)
         item.add_argument("--max-matches", type=int, default=32)
         item.add_argument("--max-proofs", type=int, default=16)
+        item.add_argument("--backend", choices=("auto", "cuda", "cpu"), default="auto",
+                          help="prefer CUDA automatically; explicit cuda never silently falls back")
+        item.add_argument("--search-plan", help="CUDA strategy JSON produced by self-search")
         item.add_argument("--proof-timeout", type=float, default=30)
         item.add_argument("--constants", default="0,1,2,3,7,8,16,63,255,-1")
         item.add_argument("--shifts", default="1,2,3,4,8,16,32,63")
@@ -315,17 +348,81 @@ def parser():
         item.add_argument("--oracle-repeats", type=int, default=128)
         if command == "optimize":
             item.add_argument("--format", choices=("asm", "oracle", "lean"))
+    for command in ("synth-loop", "optimize-loop", "search-lean"):
+        item = sub.add_parser(command)
+        item.add_argument("input")
+        item.add_argument("--out", required=True)
+        item.add_argument("--max-candidates", type=int, default=1000000)
+        item.add_argument("--max-matches", type=int, default=32)
+        item.add_argument("--max-proofs", type=int, default=16)
+        item.add_argument("--timeout", type=float, default=30)
+        item.add_argument("--proof-timeout", type=float, default=30)
+        item.add_argument("--no-benchmark", action="store_true")
+        item.add_argument("--benchmark-iterations", type=int, default=100000)
+        item.add_argument("--benchmark-runs", type=int, default=7)
+        if command == "search-lean":
+            item.add_argument("--problem", default="problem", help="Lean declaration containing the typed problem")
+            item.add_argument("--max-size", type=int, default=4)
+            item.add_argument("--tactics", help="JSON array of complete tactics to try on the generated statement")
+        else:
+            item.add_argument("--max-length", type=int, default=3)
+            item.add_argument("--backend", choices=("auto", "cuda", "cpu"), default="auto")
+    symbolic = sub.add_parser("solve-math", help="search an antiderivative with exact symbolic verification")
+    symbolic.add_argument("input", help="integrand expression, or a text file with --file")
+    symbolic.add_argument("--file", action="store_true", help="read the integrand from the input file")
+    symbolic.add_argument("--variable", default="x")
+    symbolic.add_argument("--out", required=True)
+    symbolic.add_argument("--backend", choices=("auto", "cuda", "cpu"), default="auto")
+    symbolic.add_argument("--max-degree", type=int, default=12)
+    symbolic.add_argument("--max-numerator", type=int, default=128)
+    symbolic.add_argument("--max-denominator", type=int, default=128)
+    symbolic.add_argument("--max-candidates", type=int, default=1000000)
+    symbolic.add_argument("--timeout", type=float, default=30)
+    symbolic.add_argument("--proof-timeout", type=float, default=30)
+    meta = sub.add_parser("self-search", help="search and benchmark the CUDA searcher's own strategies")
+    destination = meta.add_mutually_exclusive_group(required=True)
+    destination.add_argument("--out", help="new output directory for the resumable experiment")
+    destination.add_argument("--resume", help="resume an existing self-search output directory")
+    meta.add_argument("--rounds", type=int, default=1)
+    meta.add_argument("--max-trials", type=int, default=8)
+    meta.add_argument("--timeout", type=float, default=300)
+    meta.add_argument("--runs", type=int, default=3)
+    meta.add_argument("--candidates", type=int, default=100000000)
+    meta.add_argument("--proof-timeout", type=float, default=30)
     prove = sub.add_parser("prove")
     prove.add_argument("input")
     prove.add_argument("--goal", required=True)
     prove.add_argument("--out", required=True)
     prove.add_argument("--max-depth", type=int, default=2)
     prove.add_argument("--max-attempts", type=int, default=100)
+    prove.add_argument("--tactics", help="JSON array of Lean tactic atoms, including induction or domain lemmas")
+    prove.add_argument("--lemma", action="append", default=[], help="add exact/apply/simp forms for a named lemma")
     prove.add_argument("--timeout", type=float, default=30)
     prove.add_argument("--proof-timeout", type=float, default=10)
+    prove.add_argument("--lean-project", help="optional Lake project containing additional proof libraries")
+    calculus = sub.add_parser("solve-calculus", help="search primitive coefficients and prove a real calculus solution")
+    calculus.add_argument("input")
+    calculus.add_argument("--out", required=True)
+    calculus.add_argument("--backend", choices=("auto", "cuda", "cpu"), default="auto")
+    calculus.add_argument("--max-degree", type=int)
+    calculus.add_argument("--numerator-bound", type=int, default=8)
+    calculus.add_argument("--denominator", type=int, default=1)
+    calculus.add_argument("--max-candidates", type=int, default=1000000)
+    calculus.add_argument("--max-matches", type=int, default=16)
+    calculus.add_argument("--max-proofs", type=int, default=16)
+    calculus.add_argument("--timeout", type=float, default=30)
+    calculus.add_argument("--proof-timeout", type=float, default=240)
+    calculus.add_argument("--lean-project", help="Mathlib v4.36.0 Lake project")
+    calculus.add_argument("--search-only", action="store_true", help="write unverified candidates for a later certify-calculus step")
+    certify = sub.add_parser("certify-calculus", help="prove previously searched calculus candidates using Mathlib")
+    certify.add_argument("directory")
+    certify.add_argument("--lean-project", required=True)
+    certify.add_argument("--max-proofs", type=int, default=16)
+    certify.add_argument("--proof-timeout", type=float, default=240)
     verify = sub.add_parser("verify")
     verify.add_argument("directory")
     verify.add_argument("--proof-timeout", type=float, default=30)
+    verify.add_argument("--lean-project", help="external Lean project used by the original certificate")
     return result
 
 
@@ -334,6 +431,23 @@ def main(argv=None):
     try:
         if not math.isfinite(args.proof_timeout) or args.proof_timeout <= 0:
             raise ValueError("proof timeout must be positive")
+        if args.command in ("solve-calculus", "certify-calculus"):
+            if not 0 <= args.max_proofs <= 64:
+                raise ValueError("calculus proof budget must be in 0..64")
+            from .calculus_cli import run, certify
+            return run(args) if args.command == "solve-calculus" else certify(args)
+        if args.command == "solve-math":
+            from .math_search import run
+            return run(args)
+        if args.command == "self-search":
+            if not 1 <= args.rounds <= 16 or args.max_trials < 0:
+                raise ValueError("self-search requires 1..16 rounds and a nonnegative trial budget")
+            if not 1 <= args.candidates <= MASK or not 3 <= args.runs <= 31:
+                raise ValueError("self-search needs positive uint64 candidates and 3..31 measurement runs")
+            if not math.isfinite(args.timeout) or args.timeout < 0:
+                raise ValueError("self-search timeout must be finite and nonnegative")
+            from .meta_search import run
+            return run(args)
         if args.command in ("synth", "optimize"):
             if not 0 <= args.max_length <= 16:
                 raise ValueError("max-length must be in 0..16")
@@ -348,6 +462,22 @@ def main(argv=None):
             if not 1 <= args.max_depth <= 8 or args.max_attempts < 0 or not math.isfinite(args.timeout) or args.timeout < 0:
                 raise ValueError("invalid proof search limits")
             return run_prove(args)
+        if args.command in ("synth-loop", "optimize-loop", "search-lean"):
+            if any(not 0 <= getattr(args, name) <= MASK for name in ("max_candidates", "max_matches", "max_proofs")):
+                raise ValueError("candidate, match and proof limits must be nonnegative uint64 values")
+            if not math.isfinite(args.timeout) or not 0 <= args.timeout <= MASK / 1000:
+                raise ValueError("invalid search timeout")
+            if not 1 <= args.benchmark_runs <= 31 or not 1 <= args.benchmark_iterations < (1 << 63):
+                raise ValueError("invalid benchmark limits")
+            if args.command == "search-lean":
+                if not 0 <= args.max_size <= 10000:
+                    raise ValueError("max-size must be in 0..10000")
+                from .generic_cli import run
+            else:
+                if not 0 <= args.max_length <= 16:
+                    raise ValueError("max-length must be in 0..16")
+                from .loop_cli import run
+            return run(args)
         return run_verify(args)
     except (ValueError, OSError, subprocess.SubprocessError, KeyError, TypeError) as error:
         print(json.dumps({"status": "error", "error": str(error)}), file=sys.stderr)

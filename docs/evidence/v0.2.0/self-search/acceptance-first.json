@@ -1,0 +1,531 @@
+{
+  "report": {
+    "version": "0.2.0",
+    "mode": "self-search",
+    "schema": "algosynth.meta-search.v1",
+    "status": "measured_improvement",
+    "stop_reason": "trial_limit",
+    "best_plan": {
+      "version": 1,
+      "batch_size": 65536,
+      "threads": 256,
+      "check_mode": "early_exit",
+      "sample_order": "reverse"
+    },
+    "best_evidence_trial": 4,
+    "promotions_this_invocation": 1,
+    "promotions_total": 1,
+    "trials_attempted_this_invocation": 8,
+    "trials_started": 8,
+    "trials_completed": 8,
+    "rounds_completed": 0,
+    "pending_trial": null,
+    "resumed": false,
+    "checkpoint_recovered": false,
+    "cpu_affinity": 0,
+    "backend": "cuda",
+    "device": {
+      "available": true,
+      "index": 0,
+      "count": 1,
+      "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "compute_capability": "8.9",
+      "memory_bytes": 8238792704
+    },
+    "setup_seconds": 2.8704290270034107,
+    "trial_budget_seconds": 300.0,
+    "elapsed_seconds": 209.28211939600442,
+    "policy_proof": {
+      "verified": true,
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "trust": "lean_kernel"
+    },
+    "proof_scope": "sample_predicate_equivalence_and_bounded_ordered_filtering",
+    "cuda_assurance": "native_implementation_and_nvcc_driver_hardware_are_trusted; bounded_CPU_differential_checks",
+    "timing_scope": "public_search_call_including_backend_probe_process_device_setup_transfers_search_and_JSON",
+    "suite_scope": "fixed_synthetic_search_acceptance_tasks",
+    "universal_performance_claim": false,
+    "global_optimality_claim": false,
+    "strategy_space_size": 368,
+    "resume_command": "python -m algosynth self-search --resume /home/lightjunction/Documents/GITHUB/algosynth/build/self-search-heldout-final-v02 --candidates 100000000 --runs 3",
+    "files": {
+      "checkpoint.json": "a823048f4af163ec1da966cfe0fbd5508d06beb227d13a6e7a820d7d975bf87b",
+      "suite.json": "242333656d18bfe0fa90777221a82f4d445cd778cf64aff5242ef4c7fc0b931c",
+      "history.jsonl": "123781dace6f18cbcda8c4ae5c2d159fb946b090f9b1327ce466e2002680bc2e",
+      "best-plan.json": "d53a7a24a3a794e3fb458182878184069521f5d17b19dac280779c71f8e42339",
+      "Policy.lean": "f118f1019ecb3eb2e868f7494d777226bed2eb0a138fe248485785779ad1058d",
+      "policy-proof.log": "7e71b30ccbda833a9468b990587e37f9cbce3a8be4135f5e59a8784cbaffe9d0"
+    }
+  },
+  "checkpoint": {
+    "schema": "algosynth.meta-search.v1",
+    "fingerprint": {
+      "sources": {
+        "AlgSynth.lean": "129a43c68710551a406f2c8f970e71f2b0b37da445f3fb11dc0336bc1a22b4ff",
+        "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
+        "lakefile.toml": "a77b03334a82578c0b8ebaac0d0b74b6f8c4506ad32de96438092abc35b28346",
+        "native/search.c": "498c829abd6a8348645b7290318112d38deef7497cd61cb860ba6820d3e82e92",
+        "native/search_cuda.cu": "7edfc3e53735d9feed7586a8339e5cc6a687bd076f905f438d8a19bbf070bf33",
+        "native/cuda_probe.cu": "b09f8289a291075d9b3fa1e5b96ea7336d2fdcae07b60bfb15894973928315a3",
+        "algosynth/backend.py": "76fd450f58022b837b8f435aa56d58286f3b903cb5a2fa186e9e312bf2232061",
+        "algosynth/search.py": "2b8bd832b48247bf98ce87d5d9b2a05503d2a57bbd40ecdd58f7c9ff00682b76",
+        "algosynth/search_plan.py": "8297a4c801151592cf9ca2e706dad572f60ccd90b217b401424d93b99f72c751",
+        "algosynth/meta_search.py": "507ae660f8dc784d1310bcc331c0bc854d90dfdca1f888e95df30212f2d65193",
+        "algosynth/model.py": "96bb917ff640aa45e63f090bfd8f93d0f8f2bc2026e2fe19926e7e0b19a1e69f",
+        "algosynth/process.py": "f54f9b0b3f41699f13dc09746af53026d85830661eb0db03d96a28bdb94592ea",
+        "algosynth/proof.py": "de2c2eabfb850de5dec9de2c7242dfc5ff6230f4be29d3568c65dfd3a3cce61f",
+        "algosynth/inputs.py": "553cfc7e2eaa26eab47e26190259ba78645be16722e53c6568e8949ea30a212f",
+        "AlgSynth/Audit.lean": "227a6fdc64aeaf6c1eea4eb399bbe652e6a35d4081248996b6bd746618633366",
+        "AlgSynth/Generic.lean": "6bef714ce9f0e767887890850b57ba50a43dcd23baeb471016ed3233cca8b014",
+        "AlgSynth/Model.lean": "5c26322fb7f5e65b867ddb1cf7952447f785c917d1578c5767788718d8acd461",
+        "AlgSynth/SearchPolicy.lean": "c8500ebaff75f05eb0a8982ee251d23010d720378a6778c380e1a83863568f78",
+        "AlgSynth/Structured.lean": "eb26930664386b164ce5ce65db2517383e33ee85ea6afe067c7bec3ae99f4865"
+      },
+      "suite_sha256": "cfb230999a016e2506f3446011f2f557a8f1c6b51e91990250f1930821fa7aba",
+      "strategy_schema": {
+        "version": 1,
+        "batch_powers": [
+          0,
+          22
+        ],
+        "threads": [
+          64,
+          128,
+          256,
+          512
+        ],
+        "check_mode": [
+          "early_exit",
+          "full_samples"
+        ],
+        "sample_order": [
+          "original",
+          "reverse"
+        ]
+      },
+      "device": {
+        "available": true,
+        "index": 0,
+        "count": 1,
+        "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "compute_capability": "8.9",
+        "memory_bytes": 8238792704
+      },
+      "nvcc_version": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2026 NVIDIA Corporation\nBuilt on Mon_Oct_12_19:25:48_PDT_2026\nCuda compilation tools, release 13.5, V13.5.37\nBuild cuda_13.5.r13.5/compiler.39125733_0",
+      "host": "light",
+      "machine": "x86_64",
+      "cpu_affinity": 0
+    },
+    "config": {
+      "candidates": 100000000,
+      "runs": 3
+    },
+    "incumbent": {
+      "version": 1,
+      "batch_size": 65536,
+      "threads": 256,
+      "check_mode": "early_exit",
+      "sample_order": "reverse"
+    },
+    "best_evidence_trial": 4,
+    "seen": [
+      "998ad1fa3c80d0cb702422a436b66fa03762e3accf270a50e21aa3836ff1cf12",
+      "5d1bd94d4f7eccff1dfab31984efc5e6b91605d230d1e7c2634c1035cfd00708",
+      "979a861b003a9631d554a7d18412c980875340652fad0b46488ba01efe9f499a",
+      "8ebc669445b0be081d104feb78afe1f3b8b4de212a006ce748a04f568b7d6405",
+      "3137a43dbc35acf356da1beec047e676fc1a0aca34290f0da87b98891a174bb4",
+      "7bc0f1c45a2dd5e31a004b23a12bd294e1055d4f31cb6c741187abd06e163d8e",
+      "bbe9527f5d70f181eb2ccb70265c8f06cda0a7915a0d2d6945b7eca6d005f90b",
+      "e8b4fe34018bc27355d7c8519d0de7347d650bf64f10b593cdd23edca1a5573f",
+      "cc038e02e704e8c4bc7047039db33cf425d4b986b52ee47e93d6c73226bd392d"
+    ],
+    "used_batch_powers": [
+      12,
+      16,
+      20
+    ],
+    "rounds_completed": 0,
+    "trials_started": 8,
+    "trials_completed": 8,
+    "promotions_total": 1,
+    "current_round": {
+      "number": 0,
+      "plans": [
+        {
+          "version": 1,
+          "batch_size": 65536,
+          "threads": 256,
+          "check_mode": "early_exit",
+          "sample_order": "original"
+        },
+        {
+          "version": 1,
+          "batch_size": 4096,
+          "threads": 256,
+          "check_mode": "early_exit",
+          "sample_order": "original"
+        },
+        {
+          "version": 1,
+          "batch_size": 65536,
+          "threads": 64,
+          "check_mode": "early_exit",
+          "sample_order": "original"
+        },
+        {
+          "version": 1,
+          "batch_size": 65536,
+          "threads": 128,
+          "check_mode": "early_exit",
+          "sample_order": "original"
+        },
+        {
+          "version": 1,
+          "batch_size": 65536,
+          "threads": 256,
+          "check_mode": "early_exit",
+          "sample_order": "reverse"
+        },
+        {
+          "version": 1,
+          "batch_size": 65536,
+          "threads": 256,
+          "check_mode": "full_samples",
+          "sample_order": "original"
+        },
+        {
+          "version": 1,
+          "batch_size": 65536,
+          "threads": 512,
+          "check_mode": "early_exit",
+          "sample_order": "original"
+        },
+        {
+          "version": 1,
+          "batch_size": 1048576,
+          "threads": 256,
+          "check_mode": "early_exit",
+          "sample_order": "original"
+        },
+        {
+          "version": 1,
+          "batch_size": 4096,
+          "threads": 64,
+          "check_mode": "early_exit",
+          "sample_order": "original"
+        },
+        {
+          "version": 1,
+          "batch_size": 4096,
+          "threads": 128,
+          "check_mode": "early_exit",
+          "sample_order": "original"
+        },
+        {
+          "version": 1,
+          "batch_size": 4096,
+          "threads": 256,
+          "check_mode": "early_exit",
+          "sample_order": "reverse"
+        },
+        {
+          "version": 1,
+          "batch_size": 4096,
+          "threads": 256,
+          "check_mode": "full_samples",
+          "sample_order": "original"
+        },
+        {
+          "version": 1,
+          "batch_size": 4096,
+          "threads": 512,
+          "check_mode": "early_exit",
+          "sample_order": "original"
+        },
+        {
+          "version": 1,
+          "batch_size": 65536,
+          "threads": 64,
+          "check_mode": "early_exit",
+          "sample_order": "reverse"
+        },
+        {
+          "version": 1,
+          "batch_size": 65536,
+          "threads": 64,
+          "check_mode": "full_samples",
+          "sample_order": "original"
+        },
+        {
+          "version": 1,
+          "batch_size": 65536,
+          "threads": 128,
+          "check_mode": "early_exit",
+          "sample_order": "reverse"
+        },
+        {
+          "version": 1,
+          "batch_size": 65536,
+          "threads": 128,
+          "check_mode": "full_samples",
+          "sample_order": "original"
+        },
+        {
+          "version": 1,
+          "batch_size": 65536,
+          "threads": 256,
+          "check_mode": "full_samples",
+          "sample_order": "reverse"
+        },
+        {
+          "version": 1,
+          "batch_size": 65536,
+          "threads": 512,
+          "check_mode": "early_exit",
+          "sample_order": "reverse"
+        },
+        {
+          "version": 1,
+          "batch_size": 65536,
+          "threads": 512,
+          "check_mode": "full_samples",
+          "sample_order": "original"
+        },
+        {
+          "version": 1,
+          "batch_size": 1048576,
+          "threads": 64,
+          "check_mode": "early_exit",
+          "sample_order": "original"
+        },
+        {
+          "version": 1,
+          "batch_size": 1048576,
+          "threads": 128,
+          "check_mode": "early_exit",
+          "sample_order": "original"
+        },
+        {
+          "version": 1,
+          "batch_size": 1048576,
+          "threads": 256,
+          "check_mode": "early_exit",
+          "sample_order": "reverse"
+        },
+        {
+          "version": 1,
+          "batch_size": 1048576,
+          "threads": 256,
+          "check_mode": "full_samples",
+          "sample_order": "original"
+        },
+        {
+          "version": 1,
+          "batch_size": 1048576,
+          "threads": 512,
+          "check_mode": "early_exit",
+          "sample_order": "original"
+        },
+        {
+          "version": 1,
+          "batch_size": 4096,
+          "threads": 64,
+          "check_mode": "early_exit",
+          "sample_order": "reverse"
+        },
+        {
+          "version": 1,
+          "batch_size": 4096,
+          "threads": 64,
+          "check_mode": "full_samples",
+          "sample_order": "original"
+        },
+        {
+          "version": 1,
+          "batch_size": 4096,
+          "threads": 128,
+          "check_mode": "early_exit",
+          "sample_order": "reverse"
+        },
+        {
+          "version": 1,
+          "batch_size": 4096,
+          "threads": 128,
+          "check_mode": "full_samples",
+          "sample_order": "original"
+        },
+        {
+          "version": 1,
+          "batch_size": 4096,
+          "threads": 256,
+          "check_mode": "full_samples",
+          "sample_order": "reverse"
+        },
+        {
+          "version": 1,
+          "batch_size": 4096,
+          "threads": 512,
+          "check_mode": "early_exit",
+          "sample_order": "reverse"
+        },
+        {
+          "version": 1,
+          "batch_size": 4096,
+          "threads": 512,
+          "check_mode": "full_samples",
+          "sample_order": "original"
+        },
+        {
+          "version": 1,
+          "batch_size": 65536,
+          "threads": 64,
+          "check_mode": "full_samples",
+          "sample_order": "reverse"
+        },
+        {
+          "version": 1,
+          "batch_size": 65536,
+          "threads": 128,
+          "check_mode": "full_samples",
+          "sample_order": "reverse"
+        },
+        {
+          "version": 1,
+          "batch_size": 65536,
+          "threads": 512,
+          "check_mode": "full_samples",
+          "sample_order": "reverse"
+        },
+        {
+          "version": 1,
+          "batch_size": 1048576,
+          "threads": 64,
+          "check_mode": "early_exit",
+          "sample_order": "reverse"
+        },
+        {
+          "version": 1,
+          "batch_size": 1048576,
+          "threads": 64,
+          "check_mode": "full_samples",
+          "sample_order": "original"
+        },
+        {
+          "version": 1,
+          "batch_size": 1048576,
+          "threads": 128,
+          "check_mode": "early_exit",
+          "sample_order": "reverse"
+        },
+        {
+          "version": 1,
+          "batch_size": 1048576,
+          "threads": 128,
+          "check_mode": "full_samples",
+          "sample_order": "original"
+        },
+        {
+          "version": 1,
+          "batch_size": 1048576,
+          "threads": 256,
+          "check_mode": "full_samples",
+          "sample_order": "reverse"
+        },
+        {
+          "version": 1,
+          "batch_size": 1048576,
+          "threads": 512,
+          "check_mode": "early_exit",
+          "sample_order": "reverse"
+        },
+        {
+          "version": 1,
+          "batch_size": 1048576,
+          "threads": 512,
+          "check_mode": "full_samples",
+          "sample_order": "original"
+        },
+        {
+          "version": 1,
+          "batch_size": 4096,
+          "threads": 64,
+          "check_mode": "full_samples",
+          "sample_order": "reverse"
+        },
+        {
+          "version": 1,
+          "batch_size": 4096,
+          "threads": 128,
+          "check_mode": "full_samples",
+          "sample_order": "reverse"
+        },
+        {
+          "version": 1,
+          "batch_size": 4096,
+          "threads": 512,
+          "check_mode": "full_samples",
+          "sample_order": "reverse"
+        },
+        {
+          "version": 1,
+          "batch_size": 1048576,
+          "threads": 64,
+          "check_mode": "full_samples",
+          "sample_order": "reverse"
+        },
+        {
+          "version": 1,
+          "batch_size": 1048576,
+          "threads": 128,
+          "check_mode": "full_samples",
+          "sample_order": "reverse"
+        },
+        {
+          "version": 1,
+          "batch_size": 1048576,
+          "threads": 512,
+          "check_mode": "full_samples",
+          "sample_order": "reverse"
+        }
+      ],
+      "cursor": 9
+    },
+    "pending": null,
+    "validation_oracles": {
+      "validation_prefix_budget": {
+        "matches": [],
+        "reason": "candidate_limit",
+        "consumed": 13
+      },
+      "validation_match_order": {
+        "matches": [
+          {
+            "indices": [],
+            "tested": 1
+          },
+          {
+            "indices": [
+              0
+            ],
+            "tested": 2
+          }
+        ],
+        "reason": "match_limit",
+        "consumed": 2
+      }
+    },
+    "policy_proof": {
+      "verified": true,
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "trust": "lean_kernel"
+    },
+    "history_count": 196,
+    "history_head": "9930af7f081cf92feac08038a743a6a934f1bcf3df6b8fd2d11f897d2d5125f1"
+  }
+}

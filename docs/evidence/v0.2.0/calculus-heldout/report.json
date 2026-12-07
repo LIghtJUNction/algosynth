@@ -1,0 +1,113 @@
+{
+  "mode": "solve-calculus",
+  "status": "proved",
+  "source_sha256": {
+    "algosynth/calculus.py": "c5a9a68a1f8401d18798ded1fad2965db3980ae9a17d6e5848932fa60a42575e",
+    "algosynth/calculus_proof.py": "dac7a9da9cbc6069b5ce4209563c2fafcaa83f314edda796e93464f5b642259d",
+    "algosynth/calculus_search.py": "4a88a7f2ab1e1101594054347a0c3d788af1124bf734bfe05d9fc158a910ef3b",
+    "algosynth/calculus_cli.py": "0c2ba8267bc6585342a5497cd734d1d9487b0b6896d1cdeac9c987bbd20da935",
+    "algosynth/proof.py": "de2c2eabfb850de5dec9de2c7242dfc5ff6230f4be29d3568c65dfd3a3cce61f",
+    "algosynth/lean_environment.py": "42f3e0cc493f2c1e52459626657797c8b07a82af7c25439ae8318e72530ec622",
+    "AlgSynth/Audit.lean": "227a6fdc64aeaf6c1eea4eb399bbe652e6a35d4081248996b6bd746618633366",
+    "native/linear_search.h": "c9f402fa9bffd211a2fddb6f01a9849172cb14b9f4ecfd8be8bd038d1ff80b35",
+    "native/linear_search.c": "2978aec577817d4f9feb363edba0ec3b5bba77c0b41b2f5b6c8825efc79010ca",
+    "native/linear_search.cu": "a7f475885f978616da208724346ed38a8cd3c8561efdbb2184d0edc46ac76dfd",
+    "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+  },
+  "search": {
+    "type": "done",
+    "backend": "cuda",
+    "reason": "matches",
+    "tested": 168296448,
+    "consumed": 168293410,
+    "speculative_evaluations": 3038,
+    "setup_ms": 248.178966001,
+    "elapsed_ms": 324.885678999,
+    "kernel_ms": 41.766336023,
+    "timeout_scope": "enumeration_only_excludes_backend_setup_and_proof",
+    "backend_info": {
+      "requested": "cuda",
+      "selected": "cuda",
+      "device": {
+        "available": true,
+        "index": 0,
+        "count": 1,
+        "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "compute_capability": "8.9",
+        "memory_bytes": 8238792704
+      },
+      "reason": "available_gpu_preferred"
+    },
+    "backend_prepare_seconds": 0.2859190400049556,
+    "wall_seconds": 0.9121605379987159,
+    "space_size": 276922881,
+    "arithmetic": "signed_int64_with_validated_bounds",
+    "candidate_order": "mixed_radix_first_coefficient_fastest_digits_0_1_neg1_2_neg2"
+  },
+  "search_configuration": {
+    "max_degree": 1,
+    "denominator": 169,
+    "numerator_bound": 64,
+    "max_candidates": 300000000,
+    "max_matches": 1,
+    "timeout_seconds": 30.0
+  },
+  "candidate_count": 1,
+  "proof_attempts": [
+    {
+      "rank": 168293410,
+      "verified": true,
+      "reason": null
+    }
+  ],
+  "search_method": "exhaustive_integer_coefficient_enumeration_without_solving_the_system_first",
+  "search_scope": "finite_polynomial_exponential_sine_cosine_basis_with_fixed_denominator",
+  "input_contains_solution": false,
+  "unknown_means": "no certified solution found within these bounds; not a proof of impossibility",
+  "version": "0.2.0",
+  "model_sha256": "5c26322fb7f5e65b867ddb1cf7952447f785c917d1578c5767788718d8acd461",
+  "files": {
+    "problem.json": "6800d6977a187306497b7f91c07c74135225b4003f9550fe65afc3eef4c5cc2a",
+    "system.json": "42ab9a636661b3eadbd2cb136a4a9ccf507dca488f5ec9e437a6038859c5fc49",
+    "candidates.json": "4851fe7855c5be4fa889d21c986570b5e8d7ec66b9258c5f2fcfdde462aeaa9d",
+    "Certificate.lean": "9e18c938de036b694672c620b4b7c3ad34027442a49acc6909b99bbeabad3c8f",
+    "proof.log": "6faa7d56f91df2cf7ce7ae1df2d5d53a1bf2be3b51895bd11d73c22a0be688ba",
+    "solution.txt": "1968cfb8427236325d288b70ccf1a0343ddd0b0739864ec4d06e920c8dd4ab48"
+  },
+  "lean_environment": {
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "manifest_sha256": "06362e2360aa99cb3dfe655c42e608bb6e4eab7974b5a05855bfe14e96efcd22",
+    "configuration": "lakefile.toml",
+    "configuration_sha256": "d9d74d3fc4ac318aa19a1f410aa429c34962b0e68fc3ae30718f9e2846ca9db2",
+    "scope": "toolchain_and_project_lock_configuration; imported_code_is_trusted",
+    "mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+  },
+  "solution": {
+    "rank": 168293410,
+    "numerators": [
+      5,
+      12,
+      26,
+      -39
+    ],
+    "denominator": 169,
+    "primitive": "5/169 * exp(2*x) * sin(3*x) + 12/169 * exp(2*x) * cos(3*x) + 2/13 * x * exp(2*x) * sin(3*x) - 3/13 * x * exp(2*x) * cos(3*x)",
+    "answer": "-12/169 - 27/169 * exp(2) * cos(3) + 31/169 * exp(2) * sin(3)",
+    "input_expression": "x * exp(2*x) * sin(3*x)",
+    "kind": "definite-integral"
+  },
+  "proof": {
+    "verified": true,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "trust": "lean_kernel",
+    "scope": "real_antiderivative_for_all_inputs_and_exact_integral",
+    "theorems": [
+      "AlgSynthCertificate.candidate_correct",
+      "AlgSynthCertificate.solution_correct"
+    ]
+  }
+}

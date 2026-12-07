@@ -1,0 +1,4 @@
+ALGOSYNTH_THEOREM:AlgSynthCertificate.candidate_correct
+ALGOSYNTH_AXIOMS:propext,Classical.choice,Quot.sound
+ALGOSYNTH_THEOREM:AlgSynthCertificate.solution_correct
+ALGOSYNTH_AXIOMS:propext,Classical.choice,Quot.sound

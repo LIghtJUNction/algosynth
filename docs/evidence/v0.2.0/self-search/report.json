@@ -1,0 +1,61 @@
+{
+  "version": "0.2.0",
+  "mode": "self-search",
+  "schema": "algosynth.meta-search.v1",
+  "status": "no_measured_improvement",
+  "stop_reason": "trial_limit",
+  "best_plan": {
+    "version": 1,
+    "batch_size": 65536,
+    "threads": 256,
+    "check_mode": "early_exit",
+    "sample_order": "reverse"
+  },
+  "best_evidence_trial": 4,
+  "promotions_this_invocation": 0,
+  "promotions_total": 1,
+  "trials_attempted_this_invocation": 1,
+  "trials_started": 9,
+  "trials_completed": 9,
+  "rounds_completed": 0,
+  "pending_trial": null,
+  "resumed": true,
+  "checkpoint_recovered": false,
+  "cpu_affinity": 0,
+  "backend": "cuda",
+  "device": {
+    "available": true,
+    "index": 0,
+    "count": 1,
+    "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "compute_capability": "8.9",
+    "memory_bytes": 8238792704
+  },
+  "setup_seconds": 1.6739355870013242,
+  "trial_budget_seconds": 300.0,
+  "elapsed_seconds": 32.89839074700285,
+  "policy_proof": {
+    "verified": true,
+    "axioms": [
+      "Quot.sound",
+      "propext"
+    ],
+    "trust": "lean_kernel"
+  },
+  "proof_scope": "sample_predicate_equivalence_and_bounded_ordered_filtering",
+  "cuda_assurance": "native_implementation_and_nvcc_driver_hardware_are_trusted; bounded_CPU_differential_checks",
+  "timing_scope": "public_search_call_including_backend_probe_process_device_setup_transfers_search_and_JSON",
+  "suite_scope": "fixed_synthetic_search_acceptance_tasks",
+  "universal_performance_claim": false,
+  "global_optimality_claim": false,
+  "strategy_space_size": 368,
+  "resume_command": "python -m algosynth self-search --resume /home/lightjunction/Documents/GITHUB/algosynth/build/self-search-heldout-final-v02 --candidates 100000000 --runs 3",
+  "files": {
+    "checkpoint.json": "f55ce7c2a5a8cb650ad2aeb0af757a792006e3acccc5d63b5c6ef6ef3f67313c",
+    "suite.json": "242333656d18bfe0fa90777221a82f4d445cd778cf64aff5242ef4c7fc0b931c",
+    "history.jsonl": "5b00540a5c2f7d57c9d09ee11a21269e77716af980cf9ad7a0f277d715e4d712",
+    "best-plan.json": "d53a7a24a3a794e3fb458182878184069521f5d17b19dac280779c71f8e42339",
+    "Policy.lean": "f118f1019ecb3eb2e868f7494d777226bed2eb0a138fe248485785779ad1058d",
+    "policy-proof.log": "7e71b30ccbda833a9468b990587e37f9cbce3a8be4135f5e59a8784cbaffe9d0"
+  }
+}

@@ -1,0 +1,4 @@
+[
+  "rfl",
+  "intro n; induction n <;> simp_all [Recurrence.accumulate]"
+]

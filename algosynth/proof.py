@@ -3,6 +3,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 
 from .process import run as run_process
 
@@ -107,16 +108,45 @@ def theorem_source(spec_text, goal, tactic):
     return text
 
 
-def check_certificate(text, path, timeout):
+def check_certificate(text, path, timeout, lean_project=None):
     ensure_lean()
     path = Path(path).resolve()
     path.write_text(text)
+    working_directory = ROOT
+    environment = None
+    command = [lake_command(), "env", "lean", "-DwarningAsError=true", str(path)]
+    if lean_project is not None:
+        working_directory = Path(lean_project).resolve()
+        if not working_directory.is_dir() or not any((working_directory / name).is_file()
+                for name in ("lakefile.toml", "lakefile.lean")):
+            raise ValueError("--lean-project must name an existing Lake project")
+        toolchain = working_directory / "lean-toolchain"
+        if not toolchain.is_file() or toolchain.read_text().strip() != (ROOT / "lean-toolchain").read_text().strip():
+            raise ValueError("external Lean project must use the same pinned lean-toolchain")
+        local_modules = str(ROOT / ".lake/build/lib/lean")
+        # Lake prepends its own package paths to an inherited LEAN_PATH. Insert
+        # this model only after `lake env` has constructed the final environment,
+        # so an unrelated AlgSynth dependency cannot shadow the audited source.
+        prepend_and_exec = (
+            "import os,sys; "
+            "os.environ['LEAN_PATH']=sys.argv[1]+os.pathsep+os.environ.get('LEAN_PATH',''); "
+            "os.execvp('lean',['lean',*sys.argv[2:]])"
+        )
+        threads_text = os.environ.get("ALGOSYNTH_LEAN_THREADS", "4")
+        if not threads_text.isdecimal() or not 1 <= int(threads_text) <= 64:
+            raise ValueError("ALGOSYNTH_LEAN_THREADS must be an integer in 1..64")
+        command = [lake_command(), "env", sys.executable, "-c", prepend_and_exec,
+                   local_modules, "-j" + threads_text, "-DwarningAsError=true", str(path)]
     try:
-        result = run_process([lake_command(), "env", "lean", "-DwarningAsError=true", str(path)],
-                                cwd=ROOT, capture_output=True, text=True,
+        result = run_process(command,
+                                cwd=working_directory, env=environment, capture_output=True, text=True,
                                 timeout=timeout, check=False)
-    except subprocess.TimeoutExpired:
-        return {"verified": False, "reason": "proof_timeout", "log": "Lean proof budget expired"}
+    except subprocess.TimeoutExpired as error:
+        def captured(value):
+            return value.decode("utf-8", "replace") if isinstance(value, bytes) else value or ""
+        partial = captured(error.stdout) + captured(error.stderr)
+        return {"verified": False, "reason": "proof_timeout",
+                "log": "Lean proof budget expired\n" + partial[-5000:]}
     log = result.stdout + result.stderr
     markers = [line.split("ALGOSYNTH_AXIOMS:", 1)[1] for line in log.splitlines()
                if "ALGOSYNTH_AXIOMS:" in line]

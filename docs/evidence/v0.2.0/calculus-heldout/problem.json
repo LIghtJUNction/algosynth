@@ -1,0 +1,14 @@
+{
+  "kind": "definite-integral",
+  "integrand": [
+    {
+      "coefficient": "1",
+      "power": 1,
+      "exp": 2,
+      "trig": "sin",
+      "frequency": 3
+    }
+  ],
+  "lower": "0",
+  "upper": "1"
+}

@@ -1,0 +1,17 @@
+test_candidate_binding_and_exact_endpoints (test_calculus_model.CalculusModelTests.test_candidate_binding_and_exact_endpoints) ... ok
+test_candidate_space_limits_and_overflow_guard (test_calculus_model.CalculusModelTests.test_candidate_space_limits_and_overflow_guard) ... ok
+test_certificate_binds_real_integrand_and_selected_candidate (test_calculus_model.CalculusModelTests.test_certificate_binds_real_integrand_and_selected_candidate) ... ok
+test_exact_normalization_and_immutable_problem (test_calculus_model.CalculusModelTests.test_exact_normalization_and_immutable_problem) ... ok
+test_examples_contain_no_solutions (test_calculus_model.CalculusModelTests.test_examples_contain_no_solutions) ... ok
+test_exp_sin_closes_both_trig_functions (test_calculus_model.CalculusModelTests.test_exp_sin_closes_both_trig_functions) ... ok
+test_mixed_polynomial_exponential_and_trig_derivative (test_calculus_model.CalculusModelTests.test_mixed_polynomial_exponential_and_trig_derivative) ... ok
+test_rational_targets_and_zero_integrand (test_calculus_model.CalculusModelTests.test_rational_targets_and_zero_integrand) ... ok
+test_rejects_lossy_numbers_and_invalid_domains (test_calculus_model.CalculusModelTests.test_rejects_lossy_numbers_and_invalid_domains) ... ok
+test_strict_top_level_and_bounds (test_calculus_model.CalculusModelTests.test_strict_top_level_and_bounds) ... ok
+test_x_exp_search_matrix_finds_by_parts_primitive (test_calculus_model.CalculusModelTests.test_x_exp_search_matrix_finds_by_parts_primitive) ... ok
+test_real_calculus_certificates_and_wrong_primitive_rejection (test_calculus_model.CalculusProofIntegrationTests.test_real_calculus_certificates_and_wrong_primitive_rejection) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 17.430s
+
+OK

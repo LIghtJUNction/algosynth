@@ -1,0 +1,98 @@
+{
+  "mode": "synth",
+  "reference_kind": "examples",
+  "status": "verified_candidate",
+  "has_spec": false,
+  "search": {
+    "type": "done",
+    "reason": "match_limit",
+    "tested": 2,
+    "consumed": 2,
+    "device_evaluated": 2,
+    "speculative_evaluations": 0,
+    "matches": 1,
+    "batches": 2,
+    "batch_limit": 65536,
+    "elapsed_ms": 261.899154,
+    "kernel_ms": 0.1992,
+    "sample_evaluations": 6,
+    "sample_mismatches": 1,
+    "selected_plan": {
+      "version": 1,
+      "batch_size": 65536,
+      "threads": 256,
+      "check_mode": "early_exit",
+      "sample_order": "reverse"
+    },
+    "backend": "cuda",
+    "timeout_scope": "between_synchronized_batches_including_device_setup",
+    "backend_selection": {
+      "requested": "cuda",
+      "selected": "cuda",
+      "device": {
+        "available": true,
+        "index": 0,
+        "count": 1,
+        "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "compute_capability": "8.9",
+        "memory_bytes": 8238792704
+      },
+      "reason": "available_gpu_preferred"
+    },
+    "grammar": [
+      {
+        "code": 13,
+        "arg": 0
+      }
+    ],
+    "max_length": 1,
+    "max_candidates": 2,
+    "timeout_seconds": 15.0,
+    "max_matches": 1,
+    "max_proofs": 1,
+    "order": "length_then_pool_order",
+    "pruning": "none"
+  },
+  "proof_attempts": [
+    {
+      "candidate": [
+        {
+          "code": 13,
+          "arg": 0
+        }
+      ],
+      "verified": true,
+      "search_index": 2,
+      "scope": "examples"
+    }
+  ],
+  "abi": "linux-x86_64-sysv-uint64-x-y-return",
+  "candidate_program": [
+    {
+      "code": 13,
+      "arg": 0
+    }
+  ],
+  "candidate_instructions": 2,
+  "proof": {
+    "verified": true,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "trust": "lean_kernel",
+    "scope": "examples"
+  },
+  "native_check": {
+    "checked_samples": 5
+  },
+  "version": "0.2.0",
+  "model_sha256": "5c26322fb7f5e65b867ddb1cf7952447f785c917d1578c5767788718d8acd461",
+  "files": {
+    "examples.json": "2a8969f9b4f7d8c2e54fb11fbce49328f3983e67c0410901ba625370107cda96",
+    "candidate.s": "b40b4d4137e068b593449b0ab2471a6d1b71f6b19c2cf1061844ba74642f12a5",
+    "Certificate.lean": "af20e61c6e7ef619e0737514b45610555cfc0c95f6cdcfe36274d53fb4ce453b",
+    "proof.log": "6e289e5e48e86d58b565f65ce41f4731955e0a348d497bae1402ffb81104d11d"
+  }
+}

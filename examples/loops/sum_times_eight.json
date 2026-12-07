@@ -1,0 +1,243 @@
+{
+  "machine": {
+    "kind": "foreach-u64",
+    "parameters": 1,
+    "initial": [
+      {
+        "param": 0
+      },
+      {
+        "const": 0
+      }
+    ],
+    "body": [
+      {
+        "op": "mov",
+        "dst": 1,
+        "args": [
+          {
+            "const": 0
+          }
+        ]
+      },
+      {
+        "op": "add",
+        "dst": 1,
+        "args": [
+          {
+            "reg": 1
+          },
+          {
+            "item": true
+          }
+        ]
+      },
+      {
+        "op": "add",
+        "dst": 1,
+        "args": [
+          {
+            "reg": 1
+          },
+          {
+            "item": true
+          }
+        ]
+      },
+      {
+        "op": "add",
+        "dst": 1,
+        "args": [
+          {
+            "reg": 1
+          },
+          {
+            "item": true
+          }
+        ]
+      },
+      {
+        "op": "add",
+        "dst": 1,
+        "args": [
+          {
+            "reg": 1
+          },
+          {
+            "item": true
+          }
+        ]
+      },
+      {
+        "op": "add",
+        "dst": 1,
+        "args": [
+          {
+            "reg": 1
+          },
+          {
+            "item": true
+          }
+        ]
+      },
+      {
+        "op": "add",
+        "dst": 1,
+        "args": [
+          {
+            "reg": 1
+          },
+          {
+            "item": true
+          }
+        ]
+      },
+      {
+        "op": "add",
+        "dst": 1,
+        "args": [
+          {
+            "reg": 1
+          },
+          {
+            "item": true
+          }
+        ]
+      },
+      {
+        "op": "add",
+        "dst": 1,
+        "args": [
+          {
+            "reg": 1
+          },
+          {
+            "item": true
+          }
+        ]
+      },
+      {
+        "op": "add",
+        "dst": 0,
+        "args": [
+          {
+            "reg": 0
+          },
+          {
+            "reg": 1
+          }
+        ]
+      }
+    ],
+    "result": 0
+  },
+  "grammar": [
+    {
+      "op": "mov",
+      "dst": 1,
+      "args": [
+        {
+          "const": 0
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "dst": 1,
+      "args": [
+        {
+          "reg": 1
+        },
+        {
+          "item": true
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "dst": 0,
+      "args": [
+        {
+          "reg": 0
+        },
+        {
+          "reg": 1
+        }
+      ]
+    },
+    {
+      "op": "mul",
+      "dst": 1,
+      "args": [
+        {
+          "item": true
+        },
+        {
+          "const": 8
+        }
+      ]
+    },
+    {
+      "op": "shl",
+      "dst": 1,
+      "args": [
+        {
+          "item": true
+        },
+        {
+          "const": 3
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "values": [],
+      "parameters": [
+        13
+      ],
+      "output": 13
+    },
+    {
+      "values": [
+        1,
+        2,
+        3
+      ],
+      "parameters": [
+        0
+      ],
+      "output": 48
+    },
+    {
+      "values": [
+        "18446744073709551615",
+        1
+      ],
+      "parameters": [
+        9
+      ],
+      "output": 9
+    },
+    {
+      "values": [
+        7,
+        0,
+        31
+      ],
+      "parameters": [
+        5
+      ],
+      "output": 309
+    },
+    {
+      "values": [
+        3
+      ],
+      "parameters": [
+        "18446744073709551615"
+      ],
+      "output": 23
+    }
+  ]
+}

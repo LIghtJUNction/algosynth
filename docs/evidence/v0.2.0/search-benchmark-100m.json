@@ -1,0 +1,212 @@
+{
+  "workload": "no_solution_y_dependent_target_with_y_independent_grammar",
+  "timing_scope": "backend detection, fresh search process, device initialization, transfers and enumeration; excludes compilation",
+  "order": "alternating_cpu_cuda_then_cuda_cpu",
+  "candidates_per_run": 100000000,
+  "max_length": 8,
+  "sample_count": 96,
+  "grammar": [
+    {
+      "code": 5,
+      "arg": 1
+    },
+    {
+      "code": 5,
+      "arg": 3
+    },
+    {
+      "code": 5,
+      "arg": 5
+    },
+    {
+      "code": 5,
+      "arg": 7
+    },
+    {
+      "code": 5,
+      "arg": 11
+    },
+    {
+      "code": 5,
+      "arg": 13
+    },
+    {
+      "code": 5,
+      "arg": 17
+    },
+    {
+      "code": 5,
+      "arg": 31
+    },
+    {
+      "code": 11,
+      "arg": 1
+    },
+    {
+      "code": 11,
+      "arg": 3
+    },
+    {
+      "code": 11,
+      "arg": 5
+    },
+    {
+      "code": 11,
+      "arg": 7
+    },
+    {
+      "code": 11,
+      "arg": 11
+    },
+    {
+      "code": 11,
+      "arg": 13
+    },
+    {
+      "code": 11,
+      "arg": 17
+    },
+    {
+      "code": 11,
+      "arg": 31
+    },
+    {
+      "code": 14,
+      "arg": 1
+    },
+    {
+      "code": 14,
+      "arg": 3
+    },
+    {
+      "code": 14,
+      "arg": 5
+    },
+    {
+      "code": 14,
+      "arg": 7
+    },
+    {
+      "code": 14,
+      "arg": 11
+    },
+    {
+      "code": 14,
+      "arg": 13
+    },
+    {
+      "code": 14,
+      "arg": 17
+    },
+    {
+      "code": 14,
+      "arg": 31
+    },
+    {
+      "code": 25,
+      "arg": 1
+    },
+    {
+      "code": 25,
+      "arg": 3
+    },
+    {
+      "code": 25,
+      "arg": 5
+    },
+    {
+      "code": 25,
+      "arg": 7
+    },
+    {
+      "code": 25,
+      "arg": 11
+    },
+    {
+      "code": 25,
+      "arg": 13
+    },
+    {
+      "code": 25,
+      "arg": 17
+    },
+    {
+      "code": 25,
+      "arg": 31
+    }
+  ],
+  "runs": 3,
+  "device": {
+    "available": true,
+    "index": 0,
+    "count": 1,
+    "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "compute_capability": "8.9",
+    "memory_bytes": 8238792704
+  },
+  "measurements": {
+    "cpu": [
+      {
+        "wall_seconds": 4.788874926998687,
+        "enumeration_ms": 4785.41,
+        "kernel_ms": null,
+        "tested": 100000000,
+        "sample_evaluations": null,
+        "candidates_per_wall_second": 20881731.41382763
+      },
+      {
+        "wall_seconds": 4.976161193997541,
+        "enumeration_ms": 4974.042,
+        "kernel_ms": null,
+        "tested": 100000000,
+        "sample_evaluations": null,
+        "candidates_per_wall_second": 20095812.03290285
+      },
+      {
+        "wall_seconds": 4.215716854996572,
+        "enumeration_ms": 4213.596,
+        "kernel_ms": null,
+        "tested": 100000000,
+        "sample_evaluations": null,
+        "candidates_per_wall_second": 23720758.16274936
+      }
+    ],
+    "cuda": [
+      {
+        "wall_seconds": 1.264381050998054,
+        "enumeration_ms": 943.984648,
+        "kernel_ms": 27.999904,
+        "tested": 100000000,
+        "sample_evaluations": 100000000,
+        "candidates_per_wall_second": 79090081.20697778
+      },
+      {
+        "wall_seconds": 1.3589719849987887,
+        "enumeration_ms": 1055.258935,
+        "kernel_ms": 27.4176,
+        "tested": 100000000,
+        "sample_evaluations": 100000000,
+        "candidates_per_wall_second": 73585034.20516732
+      },
+      {
+        "wall_seconds": 1.2950269039938576,
+        "enumeration_ms": 952.340308,
+        "kernel_ms": 28.214944,
+        "tested": 100000000,
+        "sample_evaluations": 100000000,
+        "candidates_per_wall_second": 77218472.98430668
+      }
+    ]
+  },
+  "cpu_median_wall_seconds": 4.788874926998687,
+  "cuda_median_wall_seconds": 1.2950269039938576,
+  "wall_speedup": 3.6978960917567174,
+  "affinity_cpu": 0,
+  "platform": "Linux-7.3.6-arch1-1-x86_64-with-glibc2.44",
+  "source_sha256": {
+    "native/search.c": "498c829abd6a8348645b7290318112d38deef7497cd61cb860ba6820d3e82e92",
+    "native/search_cuda.cu": "7edfc3e53735d9feed7586a8339e5cc6a687bd076f905f438d8a19bbf070bf33",
+    "algosynth/search.py": "2b8bd832b48247bf98ce87d5d9b2a05503d2a57bbd40ecdd58f7c9ff00682b76",
+    "algosynth/backend.py": "76fd450f58022b837b8f435aa56d58286f3b903cb5a2fa186e9e312bf2232061"
+  }
+}

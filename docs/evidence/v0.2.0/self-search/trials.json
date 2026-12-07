@@ -1,0 +1,414 @@
+[
+  {
+    "decision": {
+      "promote": false,
+      "reason": "training_did_not_improve",
+      "training": {
+        "baseline_median_ns": 3123104378,
+        "baseline_ns": [
+          3121787707,
+          3148930194,
+          3123104378
+        ],
+        "candidate_median_ns": 6790344885,
+        "candidate_ns": [
+          6790344885,
+          6782442127,
+          6861786290
+        ],
+        "measured_faster": false,
+        "minimum_time_reduction_fraction": 0.03,
+        "paired_wins": 0,
+        "speedup": 0.4599331007323349
+      }
+    },
+    "incumbent_before": {
+      "batch_size": 65536,
+      "check_mode": "early_exit",
+      "sample_order": "original",
+      "threads": 256,
+      "version": 1
+    },
+    "plan": {
+      "batch_size": 4096,
+      "check_mode": "early_exit",
+      "sample_order": "original",
+      "threads": 256,
+      "version": 1
+    },
+    "trial": 1,
+    "type": "trial_complete"
+  },
+  {
+    "decision": {
+      "promote": false,
+      "reason": "training_did_not_improve",
+      "training": {
+        "baseline_median_ns": 3132414564,
+        "baseline_ns": [
+          3132239738,
+          3402709458,
+          3132414564
+        ],
+        "candidate_median_ns": 3111137649,
+        "candidate_ns": [
+          3111137649,
+          3348964058,
+          3090973023
+        ],
+        "measured_faster": false,
+        "minimum_time_reduction_fraction": 0.03,
+        "paired_wins": 3,
+        "speedup": 1.0068389500563688
+      }
+    },
+    "incumbent_before": {
+      "batch_size": 65536,
+      "check_mode": "early_exit",
+      "sample_order": "original",
+      "threads": 256,
+      "version": 1
+    },
+    "plan": {
+      "batch_size": 65536,
+      "check_mode": "early_exit",
+      "sample_order": "original",
+      "threads": 64,
+      "version": 1
+    },
+    "trial": 2,
+    "type": "trial_complete"
+  },
+  {
+    "decision": {
+      "promote": false,
+      "reason": "training_did_not_improve",
+      "training": {
+        "baseline_median_ns": 3082609985,
+        "baseline_ns": [
+          2997943797,
+          3082609985,
+          3195502164
+        ],
+        "candidate_median_ns": 3124046965,
+        "candidate_ns": [
+          3124046965,
+          3164958953,
+          2956705650
+        ],
+        "measured_faster": false,
+        "minimum_time_reduction_fraction": 0.03,
+        "paired_wins": 1,
+        "speedup": 0.9867361212989959
+      }
+    },
+    "incumbent_before": {
+      "batch_size": 65536,
+      "check_mode": "early_exit",
+      "sample_order": "original",
+      "threads": 256,
+      "version": 1
+    },
+    "plan": {
+      "batch_size": 65536,
+      "check_mode": "early_exit",
+      "sample_order": "original",
+      "threads": 128,
+      "version": 1
+    },
+    "trial": 3,
+    "type": "trial_complete"
+  },
+  {
+    "decision": {
+      "combined": {
+        "baseline_median_ns": 5708731413,
+        "baseline_ns": [
+          5994438544,
+          5570960494,
+          5708731413
+        ],
+        "candidate_median_ns": 5164371201,
+        "candidate_ns": [
+          4687397836,
+          5164371201,
+          5212410374
+        ],
+        "measured_faster": true,
+        "minimum_time_reduction_fraction": 0.03,
+        "paired_wins": 3,
+        "speedup": 1.1054068715847911
+      },
+      "holdout": {
+        "baseline_median_ns": 2331066503,
+        "baseline_ns": [
+          2441974514,
+          2331066503,
+          2292982418
+        ],
+        "candidate_median_ns": 2040468918,
+        "candidate_ns": [
+          2040468918,
+          2026563169,
+          2101327744
+        ],
+        "measured_faster": true,
+        "minimum_time_reduction_fraction": 0.03,
+        "paired_wins": 3,
+        "speedup": 1.1424170603318153
+      },
+      "holdout_per_task_regression_limit": 0.05,
+      "holdout_tasks": {
+        "holdout_mixed_words": {
+          "baseline_median_ns": 1655144734,
+          "candidate_median_ns": 1413463147,
+          "ratio": 0.8539815992913644,
+          "within_regression_limit": true
+        },
+        "holdout_small_cold_start": {
+          "baseline_median_ns": 675921769,
+          "candidate_median_ns": 616438553,
+          "ratio": 0.9119968926463146,
+          "within_regression_limit": true
+        }
+      },
+      "holdout_total_regression_limit": 0.03,
+      "promote": true,
+      "reason": "measured_improvement",
+      "training": {
+        "baseline_median_ns": 3415748995,
+        "baseline_ns": [
+          3552464030,
+          3239893991,
+          3415748995
+        ],
+        "candidate_median_ns": 3111082630,
+        "candidate_ns": [
+          2646928918,
+          3137808032,
+          3111082630
+        ],
+        "measured_faster": true,
+        "minimum_time_reduction_fraction": 0.03,
+        "paired_wins": 3,
+        "speedup": 1.0979293709727023
+      }
+    },
+    "incumbent_before": {
+      "batch_size": 65536,
+      "check_mode": "early_exit",
+      "sample_order": "original",
+      "threads": 256,
+      "version": 1
+    },
+    "plan": {
+      "batch_size": 65536,
+      "check_mode": "early_exit",
+      "sample_order": "reverse",
+      "threads": 256,
+      "version": 1
+    },
+    "trial": 4,
+    "type": "trial_complete"
+  },
+  {
+    "decision": {
+      "promote": false,
+      "reason": "training_did_not_improve",
+      "training": {
+        "baseline_median_ns": 2696732049,
+        "baseline_ns": [
+          2672801802,
+          2779391382,
+          2696732049
+        ],
+        "candidate_median_ns": 3755038306,
+        "candidate_ns": [
+          3651370626,
+          3878145857,
+          3755038306
+        ],
+        "measured_faster": false,
+        "minimum_time_reduction_fraction": 0.03,
+        "paired_wins": 0,
+        "speedup": 0.7181636588609543
+      }
+    },
+    "incumbent_before": {
+      "batch_size": 65536,
+      "check_mode": "early_exit",
+      "sample_order": "reverse",
+      "threads": 256,
+      "version": 1
+    },
+    "plan": {
+      "batch_size": 65536,
+      "check_mode": "full_samples",
+      "sample_order": "original",
+      "threads": 256,
+      "version": 1
+    },
+    "trial": 5,
+    "type": "trial_complete"
+  },
+  {
+    "decision": {
+      "promote": false,
+      "reason": "training_did_not_improve",
+      "training": {
+        "baseline_median_ns": 2755838319,
+        "baseline_ns": [
+          2877760643,
+          2686467991,
+          2755838319
+        ],
+        "candidate_median_ns": 3226146914,
+        "candidate_ns": [
+          3226146914,
+          3330638526,
+          3129170916
+        ],
+        "measured_faster": false,
+        "minimum_time_reduction_fraction": 0.03,
+        "paired_wins": 0,
+        "speedup": 0.8542197216874793
+      }
+    },
+    "incumbent_before": {
+      "batch_size": 65536,
+      "check_mode": "early_exit",
+      "sample_order": "reverse",
+      "threads": 256,
+      "version": 1
+    },
+    "plan": {
+      "batch_size": 65536,
+      "check_mode": "early_exit",
+      "sample_order": "original",
+      "threads": 512,
+      "version": 1
+    },
+    "trial": 6,
+    "type": "trial_complete"
+  },
+  {
+    "decision": {
+      "promote": false,
+      "reason": "training_did_not_improve",
+      "training": {
+        "baseline_median_ns": 2858216478,
+        "baseline_ns": [
+          2971313948,
+          2858216478,
+          2724073965
+        ],
+        "candidate_median_ns": 3045938956,
+        "candidate_ns": [
+          3045938956,
+          2757097611,
+          3112624416
+        ],
+        "measured_faster": false,
+        "minimum_time_reduction_fraction": 0.03,
+        "paired_wins": 1,
+        "speedup": 0.9383695862879269
+      }
+    },
+    "incumbent_before": {
+      "batch_size": 65536,
+      "check_mode": "early_exit",
+      "sample_order": "reverse",
+      "threads": 256,
+      "version": 1
+    },
+    "plan": {
+      "batch_size": 1048576,
+      "check_mode": "early_exit",
+      "sample_order": "original",
+      "threads": 256,
+      "version": 1
+    },
+    "trial": 7,
+    "type": "trial_complete"
+  },
+  {
+    "decision": {
+      "promote": false,
+      "reason": "training_did_not_improve",
+      "training": {
+        "baseline_median_ns": 2829850089,
+        "baseline_ns": [
+          2829850089,
+          2693773339,
+          3030819249
+        ],
+        "candidate_median_ns": 7179499824,
+        "candidate_ns": [
+          7179499824,
+          6929325656,
+          7254581115
+        ],
+        "measured_faster": false,
+        "minimum_time_reduction_fraction": 0.03,
+        "paired_wins": 0,
+        "speedup": 0.3941569967785544
+      }
+    },
+    "incumbent_before": {
+      "batch_size": 65536,
+      "check_mode": "early_exit",
+      "sample_order": "reverse",
+      "threads": 256,
+      "version": 1
+    },
+    "plan": {
+      "batch_size": 4096,
+      "check_mode": "early_exit",
+      "sample_order": "original",
+      "threads": 64,
+      "version": 1
+    },
+    "trial": 8,
+    "type": "trial_complete"
+  },
+  {
+    "decision": {
+      "promote": false,
+      "reason": "training_did_not_improve",
+      "training": {
+        "baseline_median_ns": 2775765059,
+        "baseline_ns": [
+          2754669504,
+          2775765059,
+          3006216613
+        ],
+        "candidate_median_ns": 6946029563,
+        "candidate_ns": [
+          6981720413,
+          6916208899,
+          6946029563
+        ],
+        "measured_faster": false,
+        "minimum_time_reduction_fraction": 0.03,
+        "paired_wins": 0,
+        "speedup": 0.3996189526439538
+      }
+    },
+    "incumbent_before": {
+      "batch_size": 65536,
+      "check_mode": "early_exit",
+      "sample_order": "reverse",
+      "threads": 256,
+      "version": 1
+    },
+    "plan": {
+      "batch_size": 4096,
+      "check_mode": "early_exit",
+      "sample_order": "original",
+      "threads": 128,
+      "version": 1
+    },
+    "trial": 9,
+    "type": "trial_complete"
+  }
+]

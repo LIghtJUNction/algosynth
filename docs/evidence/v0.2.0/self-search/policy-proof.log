@@ -1,0 +1,10 @@
+ALGOSYNTH_THEOREM:AlgSynth.SearchPolicy.fullSamples_eq_shortCircuit
+ALGOSYNTH_AXIOMS:
+ALGOSYNTH_THEOREM:AlgSynth.SearchPolicy.shortCircuit_reverse
+ALGOSYNTH_AXIOMS:propext
+ALGOSYNTH_THEOREM:AlgSynth.SearchPolicy.accepts_eq
+ALGOSYNTH_AXIOMS:propext
+ALGOSYNTH_THEOREM:AlgSynth.SearchPolicy.filter_keeps_order
+ALGOSYNTH_AXIOMS:propext,Quot.sound
+ALGOSYNTH_THEOREM:AlgSynth.SearchPolicy.bounded_matches
+ALGOSYNTH_AXIOMS:propext,Quot.sound

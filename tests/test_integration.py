@@ -100,6 +100,56 @@ class IntegrationTests(unittest.TestCase):
         self.assertEqual(report["search"]["reason"], "candidate_limit")
         self.assertFalse((out / "candidate.s").exists())
 
+    def test_loop_optimization_and_bound_reference(self):
+        out = self.directory / "loop-optimize"
+        report = self.command("optimize-loop", ROOT / "examples/loops/sum_times_eight.json",
+                              "--out", out, "--max-length", 2,
+                              "--benchmark-iterations", 10000, "--benchmark-runs", 3)
+        self.assertEqual(report["proof"]["scope"], "all_inputs")
+        self.assertEqual(report["benchmark"]["mode"], "native_structured_function_calls")
+        verified = self.command("verify", out)
+        self.assertIs(verified["benchmark_remeasured"], False)
+        report_path = out / "report.json"
+        original = report_path.read_text()
+        forged = json.loads(original)
+        forged["status"] = "measured_improvement"
+        benchmark = forged["benchmark"]
+        benchmark.update(baseline_ns_per_call=[100.0] * benchmark["runs"],
+                         candidate_ns_per_call=[200.0] * benchmark["runs"],
+                         baseline_median_ns=100.0, candidate_median_ns=200.0,
+                         speedup=0.5, paired_faster_runs=0, measured_faster=True)
+        report_path.write_text(json.dumps(forged))
+        error = self.command("verify", out, code=2)
+        self.assertIn("benchmark", error["error"])
+        for field in ("sample_count", "array_lengths", "measured_calls_per_implementation", "expected_digest"):
+            forged = json.loads(original)
+            if field == "array_lengths":
+                forged["benchmark"][field][0] += 1
+            else:
+                forged["benchmark"][field] += 1
+            report_path.write_text(json.dumps(forged))
+            error = self.command("verify", out, code=2)
+            self.assertIn("benchmark", error["error"])
+        report_path.write_text(original)
+        del report["files"]["reference.json"]
+        (out / "report.json").write_text(json.dumps(report))
+        error = self.command("verify", out, code=2)
+        self.assertIn("manifest", error["error"])
+
+    def test_loop_example_synthesis_and_inductive_proof_search(self):
+        out = self.directory / "loop-examples"
+        report = self.command("synth-loop", ROOT / "examples/loops/infer_conditional_count.json",
+                              "--out", out, "--max-length", 2)
+        self.assertEqual(report["proof"]["scope"], "examples")
+        self.command("verify", out)
+        proof = self.directory / "induction"
+        report = self.command("prove", ROOT / "examples/proofs/Induction.lean", "--out", proof,
+                              "--goal", "Recurrence.statement", "--max-depth", 1,
+                              "--tactics", ROOT / "examples/proofs/induction-tactics.json")
+        self.assertEqual(report["status"], "proved")
+        self.assertIn("induction", report["tactic"])
+        self.command("verify", proof)
+
 
 if __name__ == "__main__":
     unittest.main()

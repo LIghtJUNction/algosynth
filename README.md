@@ -1,18 +1,14 @@
 # AlgoSynth
 
-暴力枚举汇编候选，用 Lean 检查正确性，再测量实际运行时间。支持优化参考算法、从输入输出样例合成程序，以及搜索 Lean 数学证明。
+**GPU 优先枚举候选，用 Lean 检查确切命题，并单独测量程序运行时间。** v0.2.0 支持标量汇编、数组循环、自定义 Lean 候选语法、搜索器策略优化，以及有限函数族的微积分解法和数学证明搜索。
 
-C11 原生枚举器执行搜索，Python 标准库负责调度，Lean 4 直接定义指令语义并检查生成的定理。项目无需第三方 C/Python 包或额外 Lean 库。
+[v0.2.0 验收记录](docs/acceptance-v0.2.0.md) 提供真实测试日志、独立积分题目的 Lean 证书、自搜索恢复与计划复用记录，以及不同规模下的 CPU/GPU 配对测量。
 
-| 层 | 实现 | 职责 |
-| --- | --- | --- |
-| 搜索 | [native/search.c](native/search.c) | 枚举有限操作序列，用样例筛选候选 |
-| 证明 | [AlgSynth](AlgSynth) 与 [proof.py](algosynth/proof.py) | 构造精确命题，检查定理与公理依赖 |
-| 执行 | [model.py](algosynth/model.py)、[native.py](algosynth/native.py) 与 [oracle_bench.py](algosynth/oracle_bench.py) | 编码汇编、核对原生结果并测量耗时 |
+CUDA 或 C11 执行有限枚举，Python 标准库调度，Lean 4 定义语义并审计证明。任意语言的参考程序需要适配输入契约；任意 Lean 类型的搜索需要提供可执行求值器和有限候选语法。候选能否找到、能否证明、是否更快，分别由搜索、证明和基准结果回答。
 
-## 构建
+## 构建与 GPU 选择
 
-当前原生执行目标为 **Linux x86-64**。需要 Python 3.10+、C11 编译器 `cc`、GNU 汇编/链接工具、Make，以及包含 `lake` 的 Lean 工具链。仓库固定使用 Lean **4.36.0**；[Elan](https://lean-lang.org/doc/reference/latest/Build-Tools-and-Distribution/Managing-Toolchains-with-Elan/) 根据 `lean-toolchain` 选择版本。
+当前原生执行目标是 **Linux x86-64**。需要 Python 3.10+、C11 编译器 `cc`、GNU 汇编/链接工具、Make 和 Lean **4.36.0**；GPU 搜索还需要可用的 NVIDIA GPU 与含 `nvcc` 的 CUDA 工具链。核心程序搜索和 `solve-calculus` 的 Python 路径使用标准库，`solve-math` 另需安装 SymPy；完整 `make check` 包含该入口的测试，也需要 SymPy。核心 Lean 包使用标准库；微积分认证单独使用 [Mathlib v4.36.0 环境](math/README.md)，核心构建无需下载 Mathlib。
 
 ```sh
 git clone https://github.com/LIghtJUNction/algosynth.git
@@ -23,158 +19,236 @@ make check
 ./bin/algosynth --help
 ```
 
-`make` 构建原生搜索器，`lake build` 构建语义与证明审计库，`make check` 运行完整测试。CLI 也会按需构建。Lake 不在 PATH 时，可设置 `ALGOSYNTH_LAKE=/absolute/path/to/lake`；Make 使用 `LAKE=/absolute/path/to/lake`。
+`make` 构建标量、foreach 和微积分整数系统的 CPU 枚举器；`make cuda` 预构建这三条路径的 CUDA 枚举器、`solve-math` 系数筛选器和设备探针。CLI 也可按需构建所选后端。[Elan](https://lean-lang.org/doc/reference/latest/Build-Tools-and-Distribution/Managing-Toolchains-with-Elan/) 根据 `lean-toolchain` 选择版本；Lake 不在 PATH 时设置 `ALGOSYNTH_LAKE=/absolute/path/to/lake`，Make 使用 `LAKE=/absolute/path/to/lake`。可通过 `NVCC` 指定 CUDA 编译器。
 
-## 输入契约
+| `--backend` | 标量和 foreach 搜索的行为 |
+| --- | --- |
+| `auto`，默认 | 探测 CUDA，设备可用时优先 GPU；探测不可用时退回 CPU，并记录原因 |
+| `cuda` | 要求使用 CUDA；不可用时明确报错 |
+| `cpu` | 明确使用 C11 CPU 枚举器 |
 
-候选实现纯函数 `uint64_t algorithm(uint64_t x, uint64_t y)`。输入位于 `%rdi/%rsi`，输出位于 `%rax`；算术按模 `2^64` 计算，移位量取低 6 位。比较对象是函数返回值，标志寄存器和 `%r11` 属于调用方可覆盖状态。
+后端选择记录在 `report.json` 的 `search.backend_selection`。GPU 并行筛选候选，Lean 证明和最终 CPU 函数基准另行执行。`search-lean` 使用原生 Lean/C CPU 后端；任意 Lean 数据结构与递归不会自动转换为 CUDA。搜索吞吐量与候选算法运行速度是不同指标。
 
-| 参考输入 | 接入方式 | 正确性证据 |
+## 选择入口
+
+| 输入与目标 | 命令 | 当前候选空间 |
 | --- | --- | --- |
-| GNU as AT&T 汇编 | `optimize FILE.s --format asm` | 候选与已建模函数的全输入返回值等价 |
-| 任意语言的可执行参考算法 | `optimize EXECUTABLE --format oracle` | 实际参考输出形成样例约束；可附加 Lean 规格 |
-| Lean 参考函数 | `optimize FILE.lean --format lean` | 候选与 Lean 定义的全输入等价 |
-| 输入输出 JSON | `synth EXAMPLES.json` | 所列样例全部成立；可附加 Lean 规格 |
+| 两个 uint64 的输入输出样例 | `synth EXAMPLES.json` | 31 种操作码组成的累加器直线程序 |
+| 汇编、可执行参考算法、Lean 标量规格 | `optimize INPUT --format asm\|oracle\|lean` | 同上；可附加 `--spec FILE.lean` |
+| 数组循环的输入输出样例 | `synth-loop PROBLEM.json` | 指定状态与初始化下的 foreach 循环体 |
+| 已有 foreach 循环 | `optimize-loop PROBLEM.json` | 与参考循环保持完整状态转移等价的循环体 |
+| 自定义 Lean 输入、输出和候选类型 | `search-lean PROBLEM.lean` | 用户定义的 `Grammar.layer` 有限层 |
+| Lean 命题 | `prove FILE.lean --goal Namespace.statement` | 有限 tactic 组合，可加入归纳和命名引理 |
+| 多项式、指数与正弦/余弦乘积的积分 | `solve-calculus INPUT.json` | 固定有限基底、共同分母和有界整数分子的原函数 |
+| 表达式字符串或文本文件中的原函数题目 | `solve-math EXPRESSION` 或 `solve-math FILE --file` | 有理系数多项式，可乘 `exp(a*x+b)`；SymPy 独立求导检查 |
+| 搜索器自身的执行策略 | `self-search --out DIR` 或 `--resume DIR` | 有限 CUDA 策略，重复测量后保留最佳结果并继续 |
 
-任意参考算法可通过适配器接入上述输入输出契约。候选空间当前限定为一个累加器、两个固定输入、常量及 31 种操作码构成的直线程序；循环、内存结构和多返回值需要先明确对应模型。搜索结果受候选语法与预算限制。
+新任务使用新的或空的 `--out` 目录；`self-search --resume` 和 `certify-calculus` 显式继续已有任务。通用适配器、类型契约、来源对应关系见 [设计说明](docs/design.md)。
 
-汇编入口严格解析单个纯函数，支持 64 位复制、加减乘、位运算、立即数移位/旋转、四类 LEA、`incq/decq/nop`。`%rax` 必须先初始化并以 `ret` 返回；未支持的指令、访存、调用、跳转或指令后的额外函数会返回带位置的错误。大立即数可通过紧邻的 `%r11` 装载使用。
+## 标量：汇编、样例与参考算法
 
-## 优化已有汇编
+标量 ABI 是纯函数 `uint64_t algorithm(uint64_t x, uint64_t y)`：`%rdi/%rsi` 输入、`%rax` 输出，算术模 `2^64`，移位量取低 6 位。证明比较返回值；标志寄存器及调用方可覆盖的临时寄存器不属于返回值契约。
 
 ```sh
-./bin/algosynth optimize examples/affine.s --out build/affine --operations add,lea
+./bin/algosynth optimize examples/affine.s --out build/affine \
+  --operations add,lea --backend auto
+./bin/algosynth synth examples/xor.json --out build/xor \
+  --operations xor --backend auto
 ./bin/algosynth verify build/affine
-```
-
-示例参考函数计算 `x + 8*y`。引擎搜索候选、检查 Lean 等价定理、编译执行并比较原函数与候选的耗时。每次运行使用新的或空的 `--out` 目录；已有结果不会被覆盖。
-
-## 从样例合成
-
-```sh
-./bin/algosynth synth examples/xor.json --out build/xor --operations xor
 ./bin/algosynth verify build/xor
 ```
 
-样例是包含 `x`、`y`、`out` 的非空 JSON 数组，最多 4096 行。数值可为整数、十进制字符串或 `0x` 字符串，大整数建议使用字符串。
+汇编入口严格解析支持的单个纯直线函数：64 位复制、算术、位运算、移位/旋转与 LEA 等。未支持的指令、访存、调用、跳转或额外函数会报错；不会当成无操作跳过。完整支持范围见 [model.py](algosynth/model.py)。
 
-```json
-[
-  {"x": "0", "y": "0", "out": "0"},
-  {"x": "3", "y": "5", "out": "6"},
-  {"x": "18446744073709551615", "y": "1", "out": "18446744073709551614"}
-]
-```
-
-同一输入的矛盾输出、浮点数、布尔值和越界数值会被拒绝。样例证书证明这些具体约束；多个算法可能满足同一组样例。提供 `--spec Reference.lean` 后，会先核对样例，再尝试证明与规格的全输入等价。
-
-## 接入其他语言与 Lean
-
-oracle 从标准输入逐行读取两个十进制 uint64，向标准输出逐行写入一个十进制 uint64；诊断信息写到标准错误。`.py` 文件自动通过当前 Python 运行，其他路径直接作为可执行程序启动。可参考 [examples/oracle.py](examples/oracle.py)。
+样例是 1..4096 行 JSON 数组，例如 `[{"x":"3","y":"5","out":"6"}]`。数值接受 uint64 整数、十进制字符串或 `0x` 字符串；大整数建议用字符串。拒绝浮点数、布尔值、越界值和矛盾的重复输入。样例合成只证明所列约束；增加 `--spec` 后才尝试全输入规格证明。
 
 ```sh
 ./bin/algosynth optimize examples/oracle.py --format oracle \
   --spec examples/Reference.lean --operations xor,add --out build/oracle
-./bin/algosynth verify build/oracle
-```
-
-Lean 规格提供顶层 `reference` 定义，例如：
-
-```lean
-import Std
-def reference (x y : BitVec 64) : BitVec 64 := (x ^^^ y) + 7
-```
-
-```sh
 ./bin/algosynth optimize examples/Reference.lean --format lean \
   --operations xor,add --out build/lean
-./bin/algosynth verify build/lean
 ```
 
-Lean 输入可直接求值、参与等价证明，并编译成原生参考程序进行端到端基准。外部 oracle 附加规格时，定理证明候选与 Lean 规格等价；报告单独记录 oracle 与规格的样例对应关系。任意外部程序与规格的全输入关系仍需独立证明。
+可执行 oracle 从 stdin 每行读取两个十进制 uint64，向 stdout 每行写一个十进制 uint64，诊断写到 stderr。`.py` 自动使用当前 Python；其他文件直接执行。Lean 规格定义顶层 `def reference (x y : BitVec 64) : BitVec 64 := ...`，可求值、证明和编译为原生基准程序。oracle 附加规格时，定理覆盖候选与规格的关系；oracle 与规格的关系仍只是采集到的样例一致，除非另有全输入证明。
 
-## 搜索数学证明
+## 数组、状态和条件选择
+
+`foreach-u64` 使用 **1..32 个状态字、0..32 个标量参数和一个只读数组**。数组长度由输入决定；每个元素执行顺序循环体，最终返回指定状态字。17 种操作支持算术、位运算、比较及 `select` 条件选择。每条操作读取赋值前的状态，后续操作看到更新后的状态。
+
+```sh
+./bin/algosynth optimize-loop examples/loops/sum_times_eight.json \
+  --backend auto --max-length 2 --max-candidates 100000 --out build/loop
+./bin/algosynth synth-loop examples/loops/infer_conditional_count.json \
+  --backend auto --max-length 2 --max-candidates 100000 --out build/loop-samples
+./bin/algosynth verify build/loop
+./bin/algosynth verify build/loop-samples
+```
+
+问题文件包含 `machine`、`grammar`、`examples`；每条样例是 `{"values":[1,2],"parameters":[3],"output":6}`。`synth-loop` 的模板 `body` 必须为空；`optimize-loop` 的 `body` 是参考算法。还提供 [条件计数](examples/loops/conditional_count.json)和[条件累加](examples/loops/conditional_sum.json)示例。
+
+优化证书先证明每一步对**完整状态**的转换相同，再由 `foreach_congr` 的归纳证明推出所有有限数组、所有参数下返回值相同。该条件足够强，也可能拒绝只在可达状态或返回值上等价的候选。Lean 定理不设数组长度上限；实际原生输入受地址空间、内存和搜索预算限制。模型、JSON 字段及机器码边界见 [design.md](docs/design.md#数组循环的具体契约)。
+
+## 任意 Lean 类型的候选搜索
+
+```sh
+./bin/algosynth search-lean examples/generic/ListMap.lean \
+  --max-size 3 --max-candidates 100000 --timeout 30 --out build/list-map
+./bin/algosynth verify build/list-map
+```
+
+定义 `AlgSynth.Generic.Problem Input Output Candidate`，提供候选语法、求值器、输出比较、样例或参考函数以及生成证明使用的声明名称。三种类型均为可执行的 Lean `Type`，可包含列表、数组、递归数据结构和自定义候选 AST。`Grammar.layer size` 用 `count` 与 `candidateAt` 按索引提供有限层；`Layer.sequences/product/map/append` 可组合语法，避免先分配整个指数空间。
+
+`--problem` 选择声明，默认 `problem`；`--tactics FILE.json` 为生成的正确性命题提供完整 tactic。样例见 [ListMap.lean](examples/generic/ListMap.lean) 和 [ArrayFold.lean](examples/generic/ArrayFold.lean)。成功产物包括 typed Lean 候选、确切证书和 Lean→C→主机编译器产生的 `candidate.s`；该汇编依赖 Lean 运行时 ABI，不等同于标量的两字 SysV 接口。提供新类型不意味着引擎已自动知道候选语法、算法不变量或正确性证明。
+
+## 搜索数学证明与归纳
 
 ```sh
 ./bin/algosynth prove examples/Statement.lean --goal Goal.statement \
   --max-depth 2 --max-attempts 100 --timeout 30 --out build/proof
-./bin/algosynth verify build/proof
+./bin/algosynth prove examples/proofs/Induction.lean --goal Recurrence.statement \
+  --tactics examples/proofs/induction-tactics.json \
+  --max-depth 1 --max-attempts 10 --timeout 30 --out build/induction
+./bin/algosynth verify build/induction
 ```
 
-`prove` 按长度枚举 `rfl`、`simp_all`、`omega`、`decide +kernel`、`bv_decide`、`intros`、`constructor`、`assumption` 的 `<;>` 组合，展开指定命题并检查生成的定理。默认最多两层、100 次尝试、30 秒搜索和每次 10 秒证明预算。成功返回证明脚本与公理清单；预算结束返回 `unknown` 及终止原因。
+默认策略池包含 `rfl`、`simp_all`、`omega`、`decide +kernel`、`bv_decide`、`intros`、`constructor`、`assumption`，按长度枚举 `<;>` 组合。`--tactics` 接受 JSON 字符串列表，可以加入归纳策略；重复的 `--lemma Namespace.theorem` 添加该引理的 `exact/apply/simp` 形式。固定原命题与假设，成功保留证明和公理清单；预算结束返回 `unknown`，不说明命题为假。
 
-## 搜索范围与预算
+## 让搜索器继续搜索自己的策略
 
-原生搜索按程序长度、操作池顺序枚举，包括长度为零的恒等程序。它不使用语义剪枝或固定替换规则表。匹配样例的候选收集后，按实际生成指令数排序，再逐个证明和测量；较短程序不自动获得“更快”的状态。
+`self-search` 把标量 CUDA 搜索器的执行策略作为候选：批大小、每块线程数、遇到不匹配时短路或检查全部样例、样例原序或逆序。候选语法与候选顺序保持固定；通过检查的改进写入最佳策略，后续轮次从保存状态继续。
 
-| `synth/optimize` 参数 | 默认值 | 作用 |
+```sh
+./bin/algosynth self-search --out build/self-search \
+  --rounds 1 --max-trials 8 --timeout 300 --runs 3 \
+  --candidates 100000000 --proof-timeout 30
+./bin/algosynth self-search --resume build/self-search \
+  --rounds 1 --max-trials 8 --timeout 300
+./bin/algosynth synth examples/xor.json --backend cuda \
+  --search-plan build/self-search/best-plan.json --out build/xor-with-plan
+```
+
+固定训练任务评估改进，另用大规模保留任务和小规模冷启动保留任务防止回退。晋级要求配对测量支持至少 3% 的耗时改善、多数轮次获胜且保留任务通过检查。预算结束保存 `checkpoint.json`、`suite.json`、`history.jsonl`、`best-plan.json`、`report.json` 及策略证明日志；没有新改进时保留已有最佳策略，`--resume` 可继续。
+
+恢复时保持原来的 `--candidates` 与 `--runs`；自定义过这些参数时，在恢复命令中重复传入。引擎核对保存的源码、设备、CPU 亲和性和实验配置指纹，拒绝把不同实验接成同一条记录。计时覆盖一次公开搜索调用，包括设备探测、进程、初始化、传输和 JSON 结果处理；准备与预热另列 `setup_seconds`。`status: measured_improvement` 表示本次有计划晋级；`no_measured_improvement` 表示保留已有计划，不代表搜索失败。
+
+`--search-plan` 当前仅用于标量 `synth/optimize`，显式计划要求 CUDA，不会被 CPU 静默忽略。策略证明覆盖样例检查方式与顺序保持筛选谓词、固定候选前缀和命中顺序；CUDA 实现仍需差分验证。一次有限自搜索不保证全局最优，也不保证每轮都改进。策略字段与测量边界见 [自搜索设计](docs/design.md#搜索器自身的迭代搜索)。
+
+## 搜索微积分解法
+
+两个数学入口采用不同的输入和检查依据：
+
+| 入口 | 支持的输入 | 正确性检查 |
 | --- | --- | --- |
-| `--max-length` | `3` | 候选最多包含的逻辑操作数，允许 `0..16` |
-| `--max-candidates` | `1000000` | 实际枚举候选数量上限 |
-| `--timeout` | `30` | 原生枚举时间预算，单位秒 |
-| `--max-matches` | `32` | 收集到多少个样例命中后停止枚举 |
-| `--max-proofs` | `16` | 最多对多少个命中候选尝试证明 |
-| `--proof-timeout` | `30` | 每份 Lean 证书的时间预算，单位秒 |
+| `solve-calculus` | 严格 JSON；多项式、指数与正弦/余弦乘积的有限和，可带定积分上下限 | Lean/Mathlib 的全实数导数与积分定理审计 |
+| `solve-math` | 表达式字符串，或 `--file` 读取文本；一个有理系数多项式，可乘一个 `exp(a*x+b)` | 精确有理约束与独立 SymPy 符号求导；`proof.lean_checked: false` |
 
-`--constants`、`--shifts` 和 `--operations` 调整有限操作池。`--operations` 接受具体操作名或 `add/mul/xor/lea` 等族名；完整名称见 [model.py](algosynth/model.py) 的 `OP_NAMES`。`--grammar FILE.json` 可直接提供操作池，例如 `[ {"code": 13, "arg": 0}, {"code": 5, "arg": 7} ]` 分别表示 `xor_y` 与 `add_const 7`。
+安装 SymPy 后可以直接搜索表达式的原函数：
 
-报告记录实际候选数、完整操作池和 `exhausted/candidate_limit/timeout/match_limit`。`exhausted` 表示枚举完指定有限空间；任何预算结束都不意味着任意算法空间无解。构建、参考求值、证明和基准分别计时，不计入枚举的 `--timeout`。
+```sh
+./bin/algosynth solve-math 'x**2 * exp(3*x)' --backend auto \
+  --max-degree 2 --max-numerator 8 --max-denominator 32 \
+  --max-candidates 10000 --timeout 30 --out build/symbolic-integral
+./bin/algosynth verify build/symbolic-integral
+```
 
-## 证明覆盖什么
+该入口枚举有理系数，候选经过精确约束复核，再独立求导并将残差规范化为零。成功状态 `verified_candidate` 表示 SymPy 检查通过，信任依据记录在 `proof.trust`；它不生成 Lean 证明。`verify` 会重做符号检查并在 CPU 重放系数搜索。需要受审计的实数定理时，使用下面的 `solve-calculus` 流程。
 
-| 报告字段 | 含义 |
-| --- | --- |
-| `proof.scope: examples` | `decide +kernel` 检查记录的全部样例 |
-| `proof.scope: all_inputs` | 对所有两个 64 位输入，候选与已建模参考函数或 Lean 规格返回值相同 |
-| `proof.trust: lean_kernel` | 本次证明采用 Lean 内核可检查的证明路径 |
-| `proof.trust: lean_kernel_and_native_compiler` | 本次 `bv_decide` 反射检查还依赖 Lean 原生编译工具链 |
+`solve-calculus` 从被积函数生成有限原函数基底，枚举未知有理系数，再用 Lean 证明所得表达式的数学含义。输入只给题目；实现不调用符号积分器，也不读取预设答案。当前支持有限和中的每一项为 `c * x^n * exp(k*x)`，并可再乘 `sin(m*x)` 或 `cos(m*x)`；`c` 为精确有理数，`n/k/m` 为受限整数。它覆盖这类函数的原函数和有理上下限的定积分，不是任意高等数学问题的求解器。
 
-[AlgSynth/Model.lean](AlgSynth/Model.lean) 定义每条操作与程序执行，证书绑定确切的候选操作列表和参考定义。[Audit.lean](AlgSynth/Audit.lean) 要求定理已进入内核检查环境，允许标准公理 `propext`、`Classical.choice`、`Quot.sound`，并核对 `bv_decide` 原生验证公理的名称、类型和封闭安全验证定义。`sorryAx`、任意新公理或不符的原生公理会被拒绝。每次实际依赖写入 `proof.axioms`，并保持 `debug.skipKernelTC=false`。
+先按 [math/README.md](math/README.md) 准备可选证明环境，再从引擎根目录运行：
 
-正式证明覆盖 Lean 程序语义。Python 编码器、GNU 汇编器和最终机器码通过边界输入、固定随机语料及原生执行交叉检查；当前交付不包含从机器码到 Lean 模型的完整形式化编译器证明。Lean 官方说明见 [Validating a Lean Proof](https://lean-lang.org/doc/reference/latest/ValidatingProofs/) 和 [BVDecide API](https://lean-lang.org/doc/api/Lean/Elab/Tactic/BVDecide.html)。
+初始化使用 `MATHLIB_NO_CACHE_ON_UPDATE=1 lake update`，随后按环境文档获取七个模块及其依赖缓存，避免更新钩子自动下载全部缓存。外部证明检查默认 4 个 Lean 工作线程，可用 `ALGOSYNTH_LEAN_THREADS` 设置为 `1..64` 的整数。
 
-## 性能怎么测
+```sh
+./bin/algosynth solve-calculus examples/calculus/x_exp_definite.json \
+  --backend auto --numerator-bound 2 --denominator 1 \
+  --max-candidates 10000 --lean-project math --out build/x-exp
+./bin/algosynth verify build/x-exp --lean-project math --proof-timeout 240
+./bin/algosynth solve-calculus examples/calculus/exp_sin_antiderivative.json \
+  --backend auto --numerator-bound 2 --denominator 2 \
+  --max-candidates 10000 --lean-project math --out build/exp-sin
+```
 
-| `benchmark.mode` | 测量内容 |
-| --- | --- |
-| `native_function_calls` | 直接执行原始汇编与候选函数；计入相同的 C 循环/调用开销，排除编译和 Python 调度 |
-| `end_to_end_stdio` | 可执行 oracle 或编译后的 Lean 参考程序与候选；计入进程启动、输入传输、计算和输出捕获 |
+候选系数为 `z/D`，其中 `D=--denominator` 固定，`z` 从 `0, 1, -1, 2, -2, ...` 有序枚举到 `--numerator-bound`。CPU/CUDA 用精确整数检查求导后的系数恒等式，主机预先核对累加范围，拒绝可能溢出的系统。`--max-degree` 可指定原函数的多项式次数，默认按输入族选择；最多 12 个未知系数、64 条系数约束。增大次数、分子范围或分母会改变搜索空间，预算内无结果不说明数学上无解。
 
-两端使用相同输入分布，先预热，再交替测量；结果校验贯穿测量，支持的系统上临时绑定同一 CPU 并恢复原亲和性。报告保留每轮纳秒/调用、中位数、配对结果和加速比。中位耗时至少下降 3% 且多数配对轮次更快时，才设置 `measured_faster=true`。
+认证分两步。`candidate_correct` 证明对每个实数 `x`，候选的导数等于被积函数；`solution_correct` 证明加任意常数后仍是原函数，或利用微积分基本定理证明确切定积分值。只有两条定理都通过审计，报告才写入 `status: proved`。`solution.txt` 给出搜索到的表达式和推导步骤；`Certificate.lean`、`proof.log`、`problem.json`、`system.json`、`candidates.json` 与报告一起保留。
 
-默认 7 轮；原生函数每轮 100 万次调用，oracle 每轮重复输入集 128 次、单进程超时 10 秒。通过 `--benchmark-runs`、`--benchmark-iterations`、`--oracle-repeats`、`--oracle-timeout` 调整，或用 `--no-benchmark` 仅完成证明与原生结果检查。两种测量的开销范围不同，应按报告中的模式解释结果。
+没有 Mathlib 的搜索机器可先保存候选，再把同一产物交给兼容证明环境：
 
-## 产物与复查
+```sh
+./bin/algosynth solve-calculus examples/calculus/x_exp_definite.json \
+  --backend cpu --search-only --numerator-bound 2 --out build/x-exp-staged
+./bin/algosynth certify-calculus build/x-exp-staged --lean-project math
+./bin/algosynth verify build/x-exp-staged --lean-project math --proof-timeout 240
+```
 
-成功的算法搜索输出 `candidate.s`、`Certificate.lean`、`examples.json`、`proof.log` 和 `report.json`；有参考源码时一并保留。数学证明输出证书、输入命题和报告。
+`--search-only` 的成功状态是 `candidate_unverified`，不能报告“Lean 已证明”。`verify` 重新构造导数系统、候选和两条确切定理，并核对记录的 Mathlib 环境；它不重跑枚举，也不把记录中的搜索耗时升级为独立性能结论。精确 JSON 字段、资源边界和证明范围见 [微积分设计](docs/design.md#有界微积分解法搜索)。
 
-`verify DIR` 检查记录文件及 Lean 模型的散列值，重建并比对证书与汇编，再执行 Lean 检查和原生样例检查。它验证这些产物的一致性与正确性；重新检查外部 oracle 或重新测量性能时，应再次运行 `optimize`。退出码 `0` 表示获得已验证结果，`1` 表示预算内未获得结果，`2` 表示输入、环境或执行错误。
+## 有限搜索与可复查结果
 
-## Python 接口
+标量和循环枚举从长度零开始，按长度与操作池顺序搜索，不使用语义剪枝或固定替换目录。GPU 批处理用相同语法筛选；命中的候选再经过证明和原生检查。指令数用于排列尝试顺序，速度由基准决定。
 
-在仓库根目录直接导入，无需安装 Python 包：
+| 参数 | 默认值 | 范围或用途 |
+| --- | --- | --- |
+| `--max-length` | `3` | 标量/循环体长度，允许 `0..16` |
+| `--max-size` | `4` | 通用 Lean 语法最大层编号 |
+| `--max-candidates` / `--max-matches` | `1000000` / `32` | 实际候选与样例命中预算 |
+| `--timeout` | `30` 秒 | 枚举预算；构建、证明、基准另计 |
+| `--max-proofs` / `--proof-timeout` | `16` / `30` 秒 | 证明尝试预算与每次证明时间；通用模式计候选×策略尝试 |
+
+`prove` 单独默认最多两层、100 次尝试、30 秒搜索和每次 10 秒证明预算。报告保留实际候选数、完整问题与终止原因；`exhausted` 只表示枚举完指定有限空间。达到数量、时间或命中上限都不意味着其他空间无解。
+
+foreach 报告区分已启动的 `tested/launched_candidates`、获得确定结果的 `completed_candidates`、因超时未完成的 `unfinished_candidates`，以及按候选顺序实际采用的 `consumed`。吞吐量使用明确的计数口径，不能把已启动数量当成已完成数量。其 `elapsed_ms` 和搜索超时排除原生输入解析/后端初始化，准备时间另列 `setup_ms`，合计见 `total_elapsed_ms`；字段关系见 [设计说明](docs/design.md#搜索计数与时间口径)。
+
+标量 `--constants/--shifts/--operations` 调整操作池，`--grammar FILE.json` 接受显式操作列表，例如 `[{"code":13,"arg":0},{"code":5,"arg":7}]` 表示 `xor_y` 与 `add_const 7`。库接口可直接使用 `Op`，完整认证由 CLI 完成：
 
 ```python
 from algosynth.model import Op, emit_assembly
 from algosynth.search import search
 
-pool = [Op(13), Op(5, 7)]
-samples = [(0, 0, 7), (3, 5, 13), ((1 << 64) - 1, 0, 6)]
-matches, stop = search(pool, samples, max_length=2, max_candidates=1000,
-                       timeout=5, max_matches=8)
-print(stop)
+matches, stop = search([Op(13), Op(5, 7)], [(0, 0, 7), (3, 5, 13)],
+    max_length=2, max_candidates=1000, timeout=5, max_matches=8, backend="auto")
 if matches:
     print(emit_assembly(matches[0][0]))
+print(stop)
 ```
 
-底层 `search` 返回样例命中和终止记录，完整认证流程由 CLI 的证明、原生检查与报告层完成。修改操作模型时，同步 C 枚举器、Python 解释/编码器和 Lean 定义，并运行 `make check`。
+## 证明范围与信任边界
 
-## 配套技能与来源
+| 证据 | 能得出的结论 |
+| --- | --- |
+| `proof.scope: examples` | 所列有限约束成立；不能外推到所有输入 |
+| 全输入证书 | 对证书中明确的类型域，候选与给定 Lean 语义或规格等价 |
+| `proof.trust: lean_kernel` | 本次证明走 Lean 内核检查路径 |
+| `proof.trust: lean_kernel_and_native_compiler` | `bv_decide` 的反射验证另依赖原生编译工具链 |
 
-[algosynth-skills](https://github.com/LIghtJUNction/algosynth-skills) 提供编码助手工作流、样例检查和证明/基准验收步骤：
+[Audit.lean](AlgSynth/Audit.lean) 检查确切定理及实际公理依赖；允许标准公理 `propext/Classical.choice/Quot.sound`，并核对 `bv_decide` 原生验证公理的名称、类型和封闭安全定义。拒绝 `sorryAx`、任意新公理和不符的原生公理，保持 `debug.skipKernelTC=false`；实际依赖写入 `proof.axioms`。标量与 foreach 的固定样例证书采用 `decide +kernel`；`search-lean` 使用记录的 tactic，信任范围以实际审计为准。依据见 Lean 官方 [Validating a Lean Proof](https://lean-lang.org/doc/reference/latest/ValidatingProofs/) 和 [BVDecide API](https://lean-lang.org/doc/api/Lean/Elab/Tactic/BVDecide.html)。
+
+证明覆盖生成的 Lean 程序语义。Python 编码器、GNU 汇编器、Lean 原生编译器和最终机器码的对应关系通过原生执行与语义交叉检查；项目目前没有完整的机器码编译正确性形式化证明。当前标量/foreach 模型也未继承 asmr-opt 的完整寄存器、标志位与任意内存状态语义。
+
+## 性能测量
+
+| `benchmark.mode` | 实际计时范围 |
+| --- | --- |
+| `native_function_calls` | 原始标量汇编与候选的原生调用，包含相同 C 调用循环 |
+| `native_structured_function_calls` | 原始与候选 foreach 函数，使用相同数组和参数分布 |
+| `end_to_end_stdio` | 外部 oracle 或标量 Lean 原生参考程序；包含进程启动和文本输入输出 |
+| `native_generic_evaluators` | 原生 Lean 求值器，以及相同的输入选择、输出比较循环 |
+
+参考与候选先预热，再交替测量；保留各轮数据、中位数、调用次数、输入分布和环境。中位耗时至少下降 3% 且多数配对轮次更快，才标记 `measured_faster=true`。通用 Lean 计时排除编译和进程启动，保留相同输入选择/结果比较开销。`--no-benchmark` 保留证明与该模式的编译/结果检查。不同模式的开销边界不同，不宜直接比较加速比；较短程序和更高 GPU 枚举吞吐量均不能代替候选运行时间。
+
+## 产物、复查与来源
+
+`report.json` 记录预算、后端、证明与测量。标量/循环输出确切候选汇编、输入问题、`Certificate.lean` 和 `proof.log`；通用 Lean 搜索还保留 `Problem.lean`、`Candidate.lean` 和候选元数据。数学证明保存输入命题、证书与报告。
+
+`verify DIR` 按产物模式复查。Lean 路径检查文件及语义模型散列，重新生成并核对确切证书/候选，执行定理审计。标量/foreach 路径重新运行原生样例；通用 Lean 路径重新编译并逐字节核对候选汇编。`solve-calculus` 需传入原来的兼容 `--lean-project`；`solve-math` 使用 SymPy 检查并在 CPU 重放搜索。复查不重新测量性能；复查基准时重新运行原搜索命令。
+
+多数命令退出码 `0` 表示获得验证结果，`1` 表示预算内未获得结果，`2` 表示输入、环境或执行错误。两个入口有专门含义：`solve-calculus --search-only` 的 `0` 只表示找到未认证候选；`self-search` 的 `0` 表示本次发生晋级，`1` 表示没有新晋级。判断结论时同时读取 `status`、证明范围和实际测量。
+
+[algosynth-skills](https://github.com/LIghtJUNction/algosynth-skills) 提供编码助手工作流、独立输入检查和文本样例：
 
 ```sh
 npx skills add https://github.com/LIghtJUNction/algosynth-skills --skill algosynth
 ```
 
-设计参考了 [asmr-opt](https://github.com/asmrsh/asmr-opt) 对候选搜索、Lean 正确性检查和性能测量的分离；AlgoSynth 为独立实现。源码使用 [MIT License](LICENSE)。
+项目借鉴 [asmr-opt](https://github.com/asmrsh/asmr-opt) 的显式语义、候选与证明绑定、GPU 筛选后再认证，以及局部等价组合思想；具体来源和未迁移部分见 [设计来源映射](docs/design.md#从-asmr-opt-学到了什么)。AlgoSynth 是独立实现，使用 [MIT License](LICENSE)。

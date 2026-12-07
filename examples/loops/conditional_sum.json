@@ -1,0 +1,171 @@
+{
+  "machine": {
+    "kind": "foreach-u64",
+    "parameters": 2,
+    "initial": [
+      {
+        "param": 0
+      },
+      {
+        "const": 0
+      },
+      {
+        "const": 0
+      }
+    ],
+    "body": [
+      {
+        "op": "ult",
+        "dst": 1,
+        "args": [
+          {
+            "param": 1
+          },
+          {
+            "item": true
+          }
+        ]
+      },
+      {
+        "op": "select",
+        "dst": 2,
+        "args": [
+          {
+            "reg": 1
+          },
+          {
+            "item": true
+          },
+          {
+            "const": 0
+          }
+        ]
+      },
+      {
+        "op": "add",
+        "dst": 0,
+        "args": [
+          {
+            "reg": 0
+          },
+          {
+            "reg": 2
+          }
+        ]
+      }
+    ],
+    "result": 0
+  },
+  "grammar": [
+    {
+      "op": "add",
+      "dst": 0,
+      "args": [
+        {
+          "reg": 0
+        },
+        {
+          "item": true
+        }
+      ]
+    },
+    {
+      "op": "ult",
+      "dst": 1,
+      "args": [
+        {
+          "param": 1
+        },
+        {
+          "item": true
+        }
+      ]
+    },
+    {
+      "op": "select",
+      "dst": 2,
+      "args": [
+        {
+          "reg": 1
+        },
+        {
+          "item": true
+        },
+        {
+          "const": 0
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "dst": 0,
+      "args": [
+        {
+          "reg": 0
+        },
+        {
+          "reg": 2
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "values": [],
+      "parameters": [
+        7,
+        3
+      ],
+      "output": 7
+    },
+    {
+      "values": [
+        1,
+        5,
+        3,
+        9
+      ],
+      "parameters": [
+        2,
+        3
+      ],
+      "output": 16
+    },
+    {
+      "values": [
+        0,
+        1,
+        2
+      ],
+      "parameters": [
+        0,
+        0
+      ],
+      "output": 3
+    },
+    {
+      "values": [
+        "18446744073709551615",
+        3,
+        4
+      ],
+      "parameters": [
+        2,
+        3
+      ],
+      "output": 5
+    },
+    {
+      "values": [
+        3,
+        3,
+        2
+      ],
+      "parameters": [
+        6,
+        3
+      ],
+      "output": 6
+    }
+  ]
+}

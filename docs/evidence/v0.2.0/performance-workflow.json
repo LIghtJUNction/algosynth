@@ -1,0 +1,103 @@
+[
+  {
+    "name": "meta_resume",
+    "command": [
+      "./bin/algosynth",
+      "self-search",
+      "--resume",
+      "build/self-search-heldout-final-v02",
+      "--rounds",
+      "1",
+      "--max-trials",
+      "1",
+      "--timeout",
+      "300",
+      "--runs",
+      "3",
+      "--candidates",
+      "100000000",
+      "--proof-timeout",
+      "30"
+    ],
+    "exit_code": 1,
+    "wall_seconds": 33.054584549005085,
+    "log": "build/self-search-heldout-final-v02-resume.log"
+  },
+  {
+    "name": "benchmark_small",
+    "command": [
+      "python3",
+      "scripts/benchmark_search.py",
+      "--candidates",
+      "5000000",
+      "--runs",
+      "3",
+      "--out",
+      "build/search-benchmark-final-small-v02.json"
+    ],
+    "exit_code": 0,
+    "wall_seconds": 3.6083299960009754,
+    "log": "build/search-benchmark-final-small-v02.log"
+  },
+  {
+    "name": "benchmark_large",
+    "command": [
+      "python3",
+      "scripts/benchmark_search.py",
+      "--candidates",
+      "100000000",
+      "--runs",
+      "3",
+      "--out",
+      "build/search-benchmark-final-large-v02.json"
+    ],
+    "exit_code": 0,
+    "wall_seconds": 18.90364582100301,
+    "log": "build/search-benchmark-final-large-v02.log"
+  },
+  {
+    "name": "plan_synth",
+    "command": [
+      "./bin/algosynth",
+      "synth",
+      "examples/xor.json",
+      "--out",
+      "build/xor-heldout-plan-final-v02",
+      "--backend",
+      "cuda",
+      "--search-plan",
+      "build/self-search-heldout-final-v02/best-plan.json",
+      "--operations",
+      "xor_y",
+      "--max-length",
+      "1",
+      "--max-candidates",
+      "2",
+      "--max-matches",
+      "1",
+      "--max-proofs",
+      "1",
+      "--timeout",
+      "15",
+      "--proof-timeout",
+      "30",
+      "--no-benchmark"
+    ],
+    "exit_code": 0,
+    "wall_seconds": 1.5193358670003363,
+    "log": "build/xor-heldout-plan-final-v02-synth.log"
+  },
+  {
+    "name": "plan_verify",
+    "command": [
+      "./bin/algosynth",
+      "verify",
+      "build/xor-heldout-plan-final-v02",
+      "--proof-timeout",
+      "30"
+    ],
+    "exit_code": 0,
+    "wall_seconds": 0.7899768140050583,
+    "log": "build/xor-heldout-plan-final-v02-verify.log"
+  }
+]

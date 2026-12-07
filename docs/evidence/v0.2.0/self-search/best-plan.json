@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "batch_size": 65536,
+  "threads": 256,
+  "check_mode": "early_exit",
+  "sample_order": "reverse"
+}

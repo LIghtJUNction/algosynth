@@ -1,0 +1,17 @@
+{
+  "status": "verified",
+  "directory": "/home/lightjunction/Documents/GITHUB/algosynth/build/xor-heldout-plan-final-v02",
+  "scope": "examples",
+  "proof": {
+    "verified": true,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "trust": "lean_kernel"
+  },
+  "native_check": {
+    "checked_samples": 5
+  }
+}

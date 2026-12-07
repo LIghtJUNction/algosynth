@@ -1,0 +1,114 @@
+{
+  "machine": {
+    "kind": "foreach-u64",
+    "parameters": 2,
+    "initial": [
+      {
+        "param": 0
+      },
+      {
+        "const": 0
+      }
+    ],
+    "body": [],
+    "result": 0
+  },
+  "grammar": [
+    {
+      "op": "add",
+      "dst": 0,
+      "args": [
+        {
+          "reg": 0
+        },
+        {
+          "item": true
+        }
+      ]
+    },
+    {
+      "op": "eq",
+      "dst": 1,
+      "args": [
+        {
+          "item": true
+        },
+        {
+          "param": 1
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "dst": 0,
+      "args": [
+        {
+          "reg": 0
+        },
+        {
+          "reg": 1
+        }
+      ]
+    },
+    {
+      "op": "ult",
+      "dst": 1,
+      "args": [
+        {
+          "item": true
+        },
+        {
+          "param": 1
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "values": [],
+      "parameters": [
+        11,
+        7
+      ],
+      "output": 11
+    },
+    {
+      "values": [
+        7,
+        0,
+        7,
+        3,
+        7
+      ],
+      "parameters": [
+        2,
+        7
+      ],
+      "output": 5
+    },
+    {
+      "values": [
+        0,
+        0,
+        1
+      ],
+      "parameters": [
+        0,
+        0
+      ],
+      "output": 2
+    },
+    {
+      "values": [
+        "18446744073709551615",
+        4,
+        "18446744073709551615"
+      ],
+      "parameters": [
+        "18446744073709551615",
+        "18446744073709551615"
+      ],
+      "output": 1
+    }
+  ]
+}

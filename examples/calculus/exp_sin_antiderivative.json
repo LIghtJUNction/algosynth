@@ -1,0 +1,6 @@
+{
+  "kind": "antiderivative",
+  "integrand": [
+    {"coefficient": "1", "power": 0, "exp": 1, "trig": "sin", "frequency": 1}
+  ]
+}

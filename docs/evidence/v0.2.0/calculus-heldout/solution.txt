@@ -1,0 +1,9 @@
+Input: x * exp(2*x) * sin(3*x)
+Problem: definite-integral
+Searched primitive: 5/169 * exp(2*x) * sin(3*x) + 12/169 * exp(2*x) * cos(3*x) + 2/13 * x * exp(2*x) * sin(3*x) - 3/13 * x * exp(2*x) * cos(3*x)
+Answer: -12/169 - 27/169 * exp(2) * cos(3) + 31/169 * exp(2) * sin(3)
+Candidate rank: 168293410
+Method: enumerate bounded rational coefficient vectors; check their exact derivative coefficients; prove the derivative for every real input in Lean.
+Interval: [0, 1]
+Apply the fundamental theorem of calculus and evaluate both endpoints exactly.
+Lean accepted both audited theorems. Search completeness is limited to the recorded finite basis and budget.

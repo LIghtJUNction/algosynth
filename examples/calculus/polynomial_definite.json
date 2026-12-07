@@ -1,0 +1,9 @@
+{
+  "kind": "definite-integral",
+  "integrand": [
+    {"coefficient": "2", "power": 1, "exp": 0, "trig": "none", "frequency": 0},
+    {"coefficient": "3", "power": 2, "exp": 0, "trig": "none", "frequency": 0}
+  ],
+  "lower": "0",
+  "upper": "1"
+}
